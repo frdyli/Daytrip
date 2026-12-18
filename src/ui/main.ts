@@ -78,12 +78,20 @@ picnic.append(div('rug'),board,stars(3))
 const basket=btn('Float with Pip',()=>open('focus'),'balloon',div('globe',el('i','','✦')),pip(),div('basket'))
 const counter=el('output','time','15:00')
 sky.append(div('tint'),basket,div('flight',el('h2','','Above the clouds'),counter,...linked('Sky',['focus','radio','chord'],'bubble')),stars(4))
-const quiet=btn('Quiet light',()=>main.classList.toggle('quiet'),'bubble','Hold for quiet')
-aurora.append(div('ribbon'),div('ribbon ribbon2'),div('starscape'),div('nightdesk',pip(),el('h2','','Drift awhile'),div('choices',...linked('Aurora',['sleep','ground','tide'],'bubble'),quiet)),stars(6))
+let breathing=false
+const breathe=btn('Follow the light',()=>{
+ breathing=!breathing;breathe.setAttribute('aria-pressed',String(breathing))
+ breathe.textContent=breathing?'Stop following':'Follow the light'
+ if(!breathing)nightTitle.textContent='Drift awhile'
+},'bubble')
+const nightTitle=el('h2','','Drift awhile')
+const quiet=btn('Quiet light',()=>{main.classList.toggle('quiet')},'bubble','Quiet light')
+aurora.append(div('ribbon'),div('ribbon ribbon2'),div('starscape'),div('nightdesk',pip(),nightTitle,div('choices',...linked('Aurora',['sleep','tide'],'bubble'),breathe,quiet)),stars(6))
 let last=0,painted=-1,clock='',hold=0
 ui.go=i=>{
  world.go(i,still());main.classList.remove('quiet')
  const idx=world.target
+ if(idx!==4&&breathing)breathe.click()
  pages.forEach((n,j)=>{n.inert=j!==idx})
  chapter.textContent='0'+(idx+1)+'  /  '+world.scene.toUpperCase();main.dataset.scene=world.scene;main.classList.toggle('entering',idx===1&&world.pos<1)
  dots.forEach((n,j)=>n.setAttribute('aria-current',String(j===idx)));prev.disabled=idx===0
@@ -119,24 +127,32 @@ function loop(t:number){
  if(powerState!==world.power)screen()
  paint(pos)
  if(world.scene==='Meadow'&&!document.querySelector('dialog[open]')){
-  if(!still())critter.style.translate=(Math.sin(world.time*.47)*15)+'vw 0'
-  critter.dataset.state=world.pip
+  if(!still()&&quality.tier)critter.style.translate=(Math.sin(world.time*.47)*15)+'vw 0'
+  if(critter.dataset.state!==world.pip)critter.dataset.state=world.pip
  }
- if(world.scene==='Sky'){counter.textContent=ui.focus||'15:00';basket.style.setProperty('--rise',String(ui.height))}
- if(world.scene==='Aurora'&&!still())aurora.style.setProperty('--breath',String((1-Math.cos(world.time*.72))*.22))
+ if(world.scene==='Sky'){
+  if(counter.textContent!==ui.focus)counter.textContent=ui.focus
+  if(!still())basket.style.setProperty('--rise',String(ui.height))
+ }
+ if(world.scene==='Aurora'){
+  const phase=world.time*.72
+  if(!still()&&quality.tier>0)aurora.style.setProperty('--breath',String((1-Math.cos(phase))*.22))
+  const label=still()?'At your own pace':Math.sin(phase)>=0?'Breathe in':'Breathe out'
+  if(breathing&&nightTitle.textContent!==label)nightTitle.textContent=label
+ }
  requestAnimationFrame(loop)
 }
 const points=new Map<number,[number,number]>()
 let pinch=0,swipe=0,when=0
 main.addEventListener('pointerdown',e=>{
- if((e.target as HTMLElement).closest('button')&&e.target!==quiet)return
+ if((e.target as HTMLElement).closest('button'))return
  points.set(e.pointerId,[e.clientX,e.clientY]);swipe=e.clientY;when=performance.now()
  if(world.scene==='Aurora')hold=window.setTimeout(()=>main.classList.add('quiet'),520)
 })
 main.addEventListener('pointermove',e=>{
  if(!still()&&e.pointerType==='mouse'&&quality.tier>0){
   const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5
-  shell.style.transform='perspective(1000px) rotateX('+(-y*10)+'deg) rotateY('+(x*12)+'deg) rotateZ(9deg)'
+  if(!world.target)shell.style.transform='perspective(1000px) rotateX('+(-y*10)+'deg) rotateY('+(x*12)+'deg) rotateZ(9deg)'
   if(world.scene==='Meadow'&&(e.target as HTMLElement).closest('.critter'))world.touch()
  }
  if(points.has(e.pointerId))points.set(e.pointerId,[e.clientX,e.clientY])
@@ -167,6 +183,7 @@ window.addEventListener('keydown',e=>{
  if(combo.endsWith('leftrightleftrightb'))return
  if(f&&(['h','g','l'].includes(key)||!document.querySelector('dialog[open]'))){e.preventDefault();open(f.id);return}
  if(document.querySelector('dialog[open]'))return
+ if(main.classList.contains('quiet')&&['escape','tab','enter',' '].includes(key)){main.classList.remove('quiet');if(key!=='tab'){e.preventDefault();return}}
  if(key==='escape'){main.classList.remove('quiet');if(!world.target&&world.power!=='ready')back()}
  if(key==='/'){e.preventDefault();menu()}
  if(key==='arrowdown'||key==='pagedown')ui.go(world.target+1)
@@ -181,6 +198,6 @@ db.onChange=ui.refresh;pref.onchange=ui.refresh
 ui.refresh();ui.go(0);requestAnimationFrame(loop)
 setInterval(()=>{if(clock!==lighting())ui.refresh()},30000)
 await db.init()
-observe();rollover().catch(()=>say('Please reopen My day'))
+observe();main.dataset.ready='true';rollover().catch(()=>say('Please reopen My day'))
 if(db.error)say(db.error)
 if('serviceWorker' in navigator)navigator.serviceWorker.register(workerURL('cache')).catch(()=>say('Offline mode unavailable'))

@@ -2,11 +2,14 @@ export const scenes=['Pocket','Meadow','Picnic','Sky','Aurora'] as const
 export type Scene=typeof scenes[number]
 export type Feature={id:string;label:string;anchor:Scene;command:string;owner:string;permissions:string[];schema:number;purpose:string;api:string[];deps:string[]}
 function mod(id:string,label:string,anchor:Scene,command:string,owner:string,purpose:string,permissions:string[]=[]):Feature{
- return {id,label,anchor,command,owner,purpose,permissions,schema:2,api:['open('+id+')',...(owner==='none'?[]:['project('+owner+')'])],deps:owner==='none'?['shell']:['shell','domain','storage']}
+ const writes=owner!=='none', backup=id==='settings', lab=id==='learn'||id==='blueprint'
+ const deps=['shell',...(writes?['domain','storage']:[]),...(permissions.includes('audio')?['audio']:[]),...(lab?['simulation']:[])]
+ const api=['open('+id+')',...(writes?['Store.commit','project']:[]),...(backup?['pack','unpack']:[]),...(lab?['retrieve','train']:[])]
+ return {id,label,anchor,command,owner,purpose,permissions,schema:2,api,deps}
 }
 export const features=[
  mod('day','My day','Meadow','d','stops','Plan, edit and check off today’s stops.'),
- mod('quick','Quick log','Meadow','q','entries','Record a moment in your own words.'),
+ mod('quick','Quick log','Meadow','q','entries','Check in about food, mood, movement, water, sleep or body experience.'),
  mod('book','Logbook','Picnic','b','entries','Review, pause or remove entries.'),
  mod('journal','Journal','Picnic','j','entries','Keep a private note.'),
  mod('passport','Passport','Picnic','p','cards','Dress Pip, decorate home and browse memories.'),

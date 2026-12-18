@@ -30,7 +30,7 @@ New sessions are temporary. Turn on **Menu → Settings → Save on this device*
 | Postcard / Pip’s letters | Pick a stamp, write to your future self or choose a story ending. The PNG preview fits the first 167 characters. The card keeps the full note. Cards stay visible during a review pause. |
 | Sky | Set a 5, 10 or 25 minute Focus session or a break. Watch the balloon rise or drift down. Pause, resume or end any time. A running timer stays in the tab when the window closes. |
 | Coastal radio / Cloud piano | Play locally synthesised waves or convert a word into a short pentatonic melody. Use the top audio control to mute. |
-| Aurora | Open Sleep or Grounding. Hold the backdrop to hide nonessential controls. Quiet retains the help bar. |
+| Aurora | Open Sleep, Star tide or Follow the light. Hold the backdrop to hide nonessential controls. Quiet retains the help bar. |
 | Star tide / Star thread | Drop stars into water or connect them into a constellation. Save to the Passport or export a PNG. |
 | Star ferry | Move left or right under the star. Use Step to advance by hand in reduced motion. Another star is always available. |
 | Doodle card | Draw by touch, mouse, or arrows and Space. Pick ink, clear the canvas, keep a card or export a PNG. |

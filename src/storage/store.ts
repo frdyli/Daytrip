@@ -119,7 +119,7 @@ export class Store{
     const frame=project(before,rec)
     return {frame,rec}
    }
-   this.trace=['Command · '+source,'Validate · '+op.type]
+   const trace=['Command · '+source,'Validate · '+op.type]
    let result
    if(this.saved){
     result=await exclusive(()=>this.transaction('readwrite',async(e,s)=>{
@@ -133,7 +133,7 @@ export class Store{
      return next
     }))
    }else{result=run(this.frame);this.temp.push(result.rec)}
-   this.trace.push(this.saved?'IndexedDB · committed':'Memory · appended','Projection · '+result.frame.seq)
+   this.trace=[...trace,this.saved?'IndexedDB · committed':'Memory · appended','Projection · '+result.frame.seq]
    this.frame=result.frame;this.history=[...this.history.slice(-249),receipt(result.rec)];this.changed()
   })
  }
