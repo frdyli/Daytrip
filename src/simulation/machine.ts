@@ -1,28 +1,44 @@
 import {scenes,type Scene} from '../domain/registry.ts'
-export type Mode='idle'|'stretch'|'chase'|'nap'
+export type View={x:number;y:number;z:number}
+export const period=2.22
+export const wrap=(n:number)=>n-period*Math.round(n/period)
+export const zoomLevel=(n:number)=>Math.max(.475,Math.min(2.4,n))
+/** Coordinates are measured in viewport widths and heights around an optical centre.
+ * Each object has one DOM identity, even when crossing the seamless wrap. */
 export class World{
- scene:Scene='Pocket'
- power:'ready'|'booting'|'playing'='ready'
- pip:Mode='idle'
- elapsed=0;since=0;time=0;acc=0;from=0;pos=0;prev=0;target=0
- go(i:number,still=false){
-  const dest=Math.min(4,Math.max(0,Math.round(i)))
-  this.scene=scenes[dest];this.target=dest;this.since=0
-  if(still)this.pos=this.prev=dest
+ scene:Scene='Today'
+ mode:'idle'|'gliding'|'dragging'|'inspecting'='idle'
+ time=0;acc=0;quiet=false
+ now:View={x:0,y:0,z:1}
+ previous={...this.now}
+ target={...this.now}
+ set(x:number,y:number,z:number,still=false,free=false){
+  this.target={x:this.now.x+wrap(x-this.now.x),y:this.now.y+wrap(y-this.now.y),z:free?z:zoomLevel(z)}
+  if(still)this.previous=this.now={...this.target}
+  this.mode=free?'inspecting':still?'idle':'gliding'
  }
- touch(){this.pip='chase';this.since=0}
- boot(still:boolean){this.power=still?'playing':'booting';this.elapsed=0}
+ home(still=false){this.scene=scenes[0];this.set(0,0,1,still)}
+ zoom(z:number,dx:number,dy:number,still:boolean){
+  const a=this.target,b=zoomLevel(z)
+  this.set(a.x+dx*(1/a.z-1/b),a.y+dy*(1/a.z-1/b),b,still)
+ }
+ drag(dx:number,dy:number){
+  this.set(this.now.x-dx/this.now.z,this.now.y-dy/this.now.z,this.now.z,true);this.mode='dragging'
+ }
  tick(){
-  this.time+=1/60;this.elapsed+=1/60;this.since+=1/60
-  if(this.power==='booting'&&this.elapsed>.76)this.power='playing'
-  this.pip=this.since<1?'chase':this.since>25?'nap':this.since>18?'stretch':'idle'
-  this.prev=this.pos;this.pos+=(this.target-this.pos)*.115
-  if(Math.abs(this.target-this.pos)<.001)this.pos=this.target
+  this.time+=1/60
+  this.previous=this.now
+  if(this.mode==='dragging'||this.mode==='idle')return
+  const ease=(p:number,t:number)=>Math.abs(t-p)<.00008?t:p+(t-p)*.16
+  const a=this.now,b=this.target
+  this.now={x:ease(a.x,b.x),y:ease(a.y,b.y),z:ease(a.z,b.z)}
+  if(this.mode==='gliding'&&this.now.x===b.x&&this.now.y===b.y&&this.now.z===b.z)this.mode='idle'
  }
  advance(ms:number){
-  this.acc+=Math.min(100,ms)
+  this.acc+=Math.max(0,Math.min(100,ms))
   while(this.acc>=1000/60){this.tick();this.acc-=1000/60}
-  return this.prev+(this.pos-this.prev)*this.acc*60/1000
+  const t=this.acc*60/1000,a=this.previous,b=this.now
+  return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:a.z+(b.z-a.z)*t}
  }
 }
 export class Quality{

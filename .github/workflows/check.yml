@@ -1,7 +1,7 @@
-name: Test Pocket World
+name: Test Daytrip canvas
 on:
   push:
-    branches: [pocket-world]
+    branches: [daytrip-atlas]
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,7 +30,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pocket-check
+          name: atlas-check
           path: |
             captures/
             package-lock.json

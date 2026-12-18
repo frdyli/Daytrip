@@ -3,3 +3,4 @@ captures/
 node_modules/
 .DS_Store
 *.tsbuildinfo
+renders/

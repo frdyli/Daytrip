@@ -48,7 +48,7 @@ export function train(episodes=360,seed=781){
  const route=trial(false)
  return {base,route,walls,curve,solved:route.at(-1)===24,policy:Q.map((_,i)=>policy(i))}
 }
-export const cases=[['backup encryption','ADR 6'],['concurrent tabs','ADR 4'],['legacy migration','ADR 5'],['WebGPU renderer','ADR 7'],['mood channel','Tool · tv'],['dress Pip','Tool · passport'],['snapshot cadence','ADR 3'],['purple elephant',undefined]]
+export const cases=[['backup encryption','ADR 6'],['concurrent tabs','ADR 4'],['legacy migration','ADR 5'],['WebGPU renderer','ADR 7'],['mood channel','Tool · tv'],['browse postcards','Tool · passport'],['snapshot cadence','ADR 3'],['purple elephant',undefined]]
 export function evaluate(){
  return cases.map(([query,expected])=>{const found=retrieve(query!)[0]?.id;return {query,expected,found,pass:expected===found}})
 }

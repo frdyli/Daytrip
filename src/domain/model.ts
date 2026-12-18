@@ -3,7 +3,9 @@ export type Stop=[string,number,string,boolean?]
 export type Entry={t:number,type:string,tags:string[],mood:string[],urges:string[],helped:string[],note:string}
 export type Card={place:number,hat:number,date:string,stamp:string,text:string,art?:string}
 export type Sticker={x:number,y:number,size:number,angle:number,glyph:string}
+export type Meal={date:string;slot:string;text:string}
 export type Data={
+ meals?:Meal[];ideas?:string[];caseColor?:number
  day:string; name:string; place:number; hat:number; dark:boolean; sunset?:boolean; lite?:boolean
  stops:Stop[]; entries:Entry[]; cards:Card[]; hidden?:number[]; until:number; remember:boolean
  decor?:number; light?:'clock'|'day'|'sunset'|'night'; weather?:string; stickers?:Sticker[]; finds?:string[]
@@ -12,7 +14,7 @@ export const seed=(day:string):Data=>({day,name:'',place:0,hat:0,dark:false,reme
  stops:[['Take a quiet moment',6,'ground'],['Choose one thing to focus on',7,'focus'],['Write a postcard to myself',8,'post']]})
 export const legacyKey='daytrip.private.v1'
 export const cadence=24
-export const fields=['stops','entries','cards','name','place','hat','dark','sunset','lite','hidden','decor','light','weather','stickers','finds','until','day'] as const
+export const fields=['stops','entries','cards','name','place','hat','dark','sunset','lite','hidden','decor','light','weather','stickers','finds','until','day','meals','ideas','caseColor'] as const
 type Field=typeof fields[number]
 const list=(a:unknown):a is string[]=>Array.isArray(a)&&a.every(t=>typeof t==='string')
 function range(n:number,max:number){return Number.isInteger(n)&&n>=0&&n<=max}
@@ -23,6 +25,8 @@ export function validate(s:Data):Data{
  &&Array.isArray(s.entries)&&s.entries.every(e=>Number.isFinite(e.t)&&typeof e.note==='string'&&typeof e.type==='string'&&[e.tags,e.urges,e.mood,e.helped].every(list))
  &&Array.isArray(s.stops)&&s.stops.every(r=>Array.isArray(r)&&typeof r[0]==='string'&&typeof r[2]==='string'&&Number.isInteger(r[1]))
  &&Array.isArray(s.cards)&&s.cards.every(c=>range(c.place,2)&&range(c.hat,2)&&list([c.date,c.stamp,c.text])&&(!c.art||/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(c.art)))
+ &&range(s.caseColor??0,2)&&list(s.ideas??[])
+ &&(s.meals??[]).every(m=>list([m.date,m.slot,m.text])&&m.text.length<=300)
  &&(s.hidden??[]).every(n=>range(n,5))&&list(s.finds??[])
  &&(s.stickers??[]).every(t=>[t.x,t.y,t.size,t.angle].every(Number.isFinite)&&typeof t.glyph==='string')
  &&['clock','day','sunset','night'].includes(s.light??'clock')

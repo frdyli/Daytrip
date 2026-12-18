@@ -43,7 +43,7 @@ export function effects(main:HTMLElement,night:HTMLElement,w:World,q:Quality,sti
  return (t:number,mode:string)=>{
   weather(mode)
   if(still()||!q.tier){if(worker){stop();trace('Calm · CSS')}return}
-  if(w.target!==4||blocked||busy||t-last<(q.tier===2?32:62))return
+  if(!w.quiet||blocked||busy||t-last<(q.tier===2?32:62))return
   last=t
   if(!worker)start()
   else{busy=true;worker.postMessage({seconds:w.time,light:(1-Math.cos(w.time*.72))*.22})}

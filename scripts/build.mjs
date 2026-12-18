@@ -4,12 +4,10 @@ import {createHash} from 'node:crypto'
 const sha=b=>createHash('sha256').update(b).digest('hex')
 rmSync('dist',{recursive:true,force:true})
 cpSync('public','dist',{recursive:true});cpSync('type.css','dist/type.css')
-const {sharpArt}=await import('./landscape.mjs')
 for(const file of readdirSync('src',{recursive:true}).filter(x=>x.endsWith('.ts'))){
  const target='dist/'+file.replace(/\.ts$/,'.js')
  mkdirSync(target.slice(0,target.lastIndexOf('/')),{recursive:true})
  let js=stripTypeScriptTypes(read('src/'+file,'utf8')).replaceAll(".ts'",".js'")
- if(sharpArt)for(const file of ["field","sky","lawn"])js=js.replaceAll(file+".svg",file+".webp")
  write(target,js)
 }
 const entries=readdirSync('dist',{recursive:true,withFileTypes:true}).filter(e=>e.isFile()).map(e=>(e.parentPath+'/'+e.name).slice(5)).sort()

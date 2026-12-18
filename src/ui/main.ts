@@ -1,203 +1,285 @@
-import {workerURL} from '../rendering/policy.ts'
 import {effects} from '../rendering/fx.ts'
+import {workerURL} from '../rendering/policy.ts'
 import {observe,rollover} from './tools.ts'
-import {features,scenes,type Scene} from '../domain/registry.ts'
+import './organize.ts'
+import {features,scenes} from '../domain/registry.ts'
+import {zoomLevel,wrap,type View} from '../simulation/machine.ts'
 import {sound,tone,waves} from '../audio/sound.ts'
-import {el,div,pic,btn,mono,say} from './kit.ts'
+import {el,div,pic,btn,mono,say,report} from './kit.ts'
+import {icon,objectPath} from './icons.ts'
 import {db,world,quality,ui,still,pref,open,rescue,menu,tools,restored} from './shell.ts'
-let combo=''
-const toys=['arcade','quest','paint','thread','disc','chord','tide','pet','tv','phone','sudo','gravity off','gravity on','xyzzy']
+
+const toys=['arcade','quest','paint','thread','disc','chord','tide','tv','phone','sudo','gravity off','gravity on','xyzzy']
 async function souvenir(id:string){const game=await import('./play.ts');await game.find(id)}
 for(const name of toys)tools[name]=async()=>{await import('./play.ts');return tools[name]()}
 for(const id of ['learn','blueprint'])tools[id]=async()=>{const lab=await import('./blueprint.ts');lab.blueprint(id==='learn'?'Learning lab':'Atlas')}
-const main=document.querySelector('main')!,stage=div('stage'),settings=el('header')
-const logo=btn('Daytrip home',()=>ui.go(0),'logo',pic('./icon.svg'),'Daytrip')
-const music=btn('Music',()=>{sound.on=!sound.on;if(!sound.on)waves(false);else tone();ui.refresh()},'glass')
-const blue=btn('Blueprint',()=>open('blueprint'),'glass blue',el('i','','⌘'),el('span','','Blueprint'))
-const menuBtn=btn('Menu',menu,'glass menub','Menu',el('i','','☰'))
-settings.append(logo,music,blue,menuBtn)
-const chapter=mono(''),prev=btn('Previous scene',()=>ui.go(world.target-1),'navkey','←'),next=btn('Next scene',()=>ui.go((world.target+1)%5),'navkey','→')
-const dots=scenes.map((s,i)=>btn('Visit '+s,()=>ui.go(i),'dot',el('i')))
-const route=div('route',prev,...dots,next)
-const footer=el('footer','',rescue(),chapter,route)
-main.append(stage,settings,footer)
-const pages=scenes.map(name=>{const n=el('section',name.toLowerCase());n.setAttribute('aria-label',name);stage.append(n);return n})
-const [pocket,meadow,picnic,sky,aurora]=pages
-const pip=()=>pic('./pip0.svg','pip')
-const stars=(n:number)=>div('glints',...Array.from({length:n},(_,i)=>el('i','tw t'+i,'✦')))
-const linked=(s:Scene,ids:string[],cls:string)=>features.filter(f=>f.anchor===s&&ids.includes(f.id)).map(f=>btn(f.label,()=>open(f.id),cls+' '+f.id,f.label))
-let cartridge=0
-const picks=()=>features.filter(f=>!['support','ground','low'].includes(f.id))
-function choose(d:number){
- if(world.power==='ready')world.boot(true)
- const all=picks();cartridge=(cartridge+all.length+1+d)%(all.length+1);screen()
+
+const main=document.querySelector('main')!,field=div('field'),plane=div('plane'),fxSurface=div('atmosphere')
+field.setAttribute('aria-label','Objects · drag to explore or use arrow keys')
+field.setAttribute('role','region')
+const displayDate=el('span','stamp'),time=el('span','dialtime'),action=el('span','dialaction')
+const display=btn('Open my day',()=>inspect('day'),'display',div('lcdhead',displayDate,el('i','battery')),time,action)
+const device=div('handheld',pic(objectPath('organizer'),'deviceart'),display)
+const choices=[['day','Plan'],['quick','Record'],['focus','Focus']]
+for(const [i,[id,name]] of choices.entries()){
+ const b=btn(name+' on organizer',()=>inspect(id),'hardware k'+i,'')
+ b.title=name;device.append(b)
 }
-function play(){
- if(world.power==='ready'){world.boot(still());[440,659,880].forEach((n,i)=>tone(n,.36,.1*i));screen()}
- else if(world.power==='playing'){if(cartridge)open(picks()[cartridge-1].id);else ui.go(1)}
+device.append(btn('Change case',()=>open('style'),'casekey',''))
+let previousTime=''
+function showTime(){
+ const now=new Date(),active=ui.inFocus
+ const mark=active?ui.focus:now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false})
+ if(previousTime===mark+active+now.getDate())return
+ previousTime=mark+active+now.getDate()
+ displayDate.textContent=active?'FOCUS TIMER':now.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).toUpperCase()
+ time.textContent=mark
+ action.replaceChildren(active?'Open timer':'My day',icon('open',12))
+ const label=active?'Open timer':'Open my day'
+ display.setAttribute('aria-label',label)
+ display.onclick=()=>{tone();inspect(active?'focus':'day')}
 }
-function back(){if(world.power==='ready')menu();else{world.power='ready';cartridge=0;screen()}}
-const lcd=btn('Power on',play,'lcd'),call=btn('Power on',play,'power')
-const shell=div('console')
-let powerState=''
-function screen(){
- powerState=world.power
- const ready=powerState==='ready',booting=powerState==='booting'
- const name=cartridge?picks()[cartridge-1].label:'Meadow'
- const label=ready?'Power on':booting?'Starting…':cartridge?'Open '+name:'Enter world'
- for(const b of [call,lcd])b.setAttribute('aria-label',label)
- call.replaceChildren(el('span','powericon',ready?'':'→'),label)
- lcd.className='lcd '+powerState
- if(booting)lcd.replaceChildren(mono('DAYTRIP'),div('meter'))
- else if(ready)lcd.replaceChildren(div('tinyfield',pip(),stars(3)),el('strong','pixel','PRESS START'))
- else lcd.replaceChildren(mono('◂   '+(cartridge+1)+' / '+(picks().length+1)+'   ▸'),pip(),el('strong','pixel',name))
- shell.dataset.power=powerState
+const logo=btn('Daytrip home',()=>ui.home(),'logo',pic(objectPath('spark')),'Daytrip')
+const music=btn('Sound',()=>{sound.on=!sound.on;if(!sound.on)waves(false);else tone();ui.refresh()},'utility')
+const theme=btn('Change theme',async()=>{
+ const mode=lighting()==='night'?'day':'night'
+ await db.commit({type:'set',key:'light',value:mode},'settings')
+},'utility')
+const menuKey=btn('Menu',menu,'menukey','Menu',icon('menu',18))
+const top=el('header','',el('h1','',logo),div('utils',music,theme,menuKey))
+const pins=div('pins')
+const dock=el('nav','dock')
+dock.setAttribute('aria-label','Daily tools')
+for(const [name,id,svg] of [['Today','day','today'],['Logbook','book','book'],['Record','quick','plus'],['Meals','meals','meals'],['Explore','map','grid']]){
+ const b=btn(name,()=>id==='map'?ui.overview():open(id),'dockitem '+id,icon(svg,19),el('span','',name))
+ dock.append(b)
 }
-const dpad=div('dpad',...['Up','Right','Down','Left'].map((d,i)=>btn('D-pad '+d,()=>choose((i===0||i===3)?-1:1),'dir dir'+i,'▲')),el('i'))
-const joy=div('joy',btn('B · Back',back,'key keyb','B'),btn('A · Choose',play,'key keya','A'))
-const label=div('printed',el('b','','Daytrip'),el('em','','pocket'),el('sup','','™'))
-const bead=div('chain',...Array.from({length:24},(_,i)=>{const t=i/23,n=el('i');n.style.left=(Math.sin(t*2.96)*65+t*18)+'%';n.style.top=(t*100)+'%';return n}))
-const charm=btn('Star charm',()=>ui.flash(),'charm',bead,pic('./charm.svg'))
-shell.append(charm,div('bezel',el('i','led'),lcd),label,dpad,joy,
- div('micro',btn('Select cartridge',()=>choose(1),'','SELECT'),btn('Start',play,'','START')),
- div('speaker',...Array.from({length:6},()=>el('i'))),el('span','heart','♥'))
-screen()
-const consoleRoot=div('device',shell)
-const intro=div('intro',div('eyebrow',el('i'),' A POCKET WORLD',el('i')),el('h1','','A little',el('br'),el('em','','side quest?'),el('sup','','✦')),div('cta',call,pic('./loop.svg','loop')),
- btn('How to play',()=>open('help'),'how','How to play  ↗'))
-pocket.append(div('rug'),div('vignette'),intro,consoleRoot,stars(6))
-for(let i=0;i<9;i++)pocket.append(pic('./daisy.svg','daisy f'+i))
-const door=btn('Open the door',()=>{ui.go(2);if(lighting()==='night')return souvenir('Moon key')},'door',el('i'),mono('Picnic ↗'))
-const critter=btn('Visit Pip',()=>open('pet'),'critter',pip())
-meadow.append(div('tint'),el('h2','sceneTitle','The meadow'),div('thoughts',...linked('Meadow',['day','quick','phone','tv'],'bubble')),door,critter,stars(5))
-const board=div('board')
-for(const b of linked('Picnic',['book','passport','post','journal','mail','disc'],'object')){
- const name=b.textContent!;b.replaceChildren(div('print',b.classList.contains('book')?pip():el('i','','✦')),el('span','caption',name));board.append(b)
+const zoom=(direction:number)=>world.zoom(world.target.z*(direction>0?1.26:1/1.26),0,0,still())
+const home=btn('Centre on organizer',()=>ui.home(),'tiny',icon('center',19))
+const zoomOut=btn('Zoom out',()=>zoom(-1),'tiny',icon('minus',17)),zoomIn=btn('Zoom in',()=>zoom(1),'tiny',icon('plus',17))
+const zooms=div('zooms',zoomOut,home,zoomIn)
+const foot=el('footer','',rescue(),dock,zooms)
+const hint=btn('How to explore',()=>open('help'),'how',icon('move',14),el('span','','Drag to explore'))
+const returnKey=btn('Back to centre',()=>ui.home(),'centrekey',icon('center',16),'Centre')
+returnKey.hidden=true
+field.append(plane,pins);main.append(fxSurface,field,top,hint,returnKey,foot)
+const item=(id:string,art:string,label:string,x:number,y:number,size:number,altX=x,altY=y)=>({id,art,label,x,y,size,altX,altY})
+// Open plane. Home objects and distant objects share the same coordinate space.
+const items=[
+ item('day','organizer','My day',0,0,1),
+ item('journal','journal','Journal',-.277,-.26,.89,-.257,-.351),
+ item('focus','headphones','Focus',.269,-.252,.9,.247,-.351),
+ item('phone','phone','Check in',-.26,.23,.85,-.248,.291),
+ item('disc','disc','Mixtape',.272,.227,.786,.249,.293),
+ item('meals','calendar','Meal planner',-.773,-.229,1.05,-.78,-.215),
+ item('mail','letter','Letters',-.781,.219,1.04),
+ item('passport','camera','Passport',-.394,.758,1.02),
+ item('paint','pencils','Doodle',0,.765,.99),
+ item('blueprint','laptop','Blueprint',.391,.753,1.055),
+ item('arcade','game','Star ferry',.765,.232,1.01),
+ item('radio','stereo','Radio',.77,-.245,1.1),
+ item('tape','tape','Loop studio',.399,-.751,.998),
+ item('quiet','moon','Quiet space',0,-.759,.94),
+ item('quest','charm','Side quests',-.393,-.753,.91)
+]
+const nodes=items.map((it,i)=>{
+ const tag=el('span','objectname',it.label,icon('open',13))
+ const control=i===0?device:btn(it.label,()=>inspect(it.id),'product',pic(objectPath(it.art),'render'),tag)
+ const holder=div('object obj-'+it.art,control)
+ holder.dataset.id=it.id
+ plane.append(holder)
+ return {...it,control,holder,tag,X:it.x,Y:it.y,px:0}
+})
+const sparkles=[[-.167,-.265,43],[.159,.179,32],[-.188,.11,16],[.182,-.204,15],[.568,.414,38],[-.56,.402,43],[.582,-.52,27],[-.629,-.38,26]].map(([x,y,size])=>{
+ const star=pic(objectPath('spark'),'spark');pins.append(star);return {x,y,size,star}
+})
+let W=0,H=0,cy=0,spanX=0,spanY=0,portrait=false,dirty=true,active='',prior:View|undefined
+const aim=(id:string)=>nodes.find(n=>n.id===id)??nodes[0]
+function measure(){
+ W=main.clientWidth;H=main.clientHeight;portrait=W<695||W/H<.96
+ main.classList.toggle('portrait',portrait)
+ const usable=H-(portrait?203:164)
+ cy=H*.5-(portrait?29:17)
+ spanX=Math.min(W,portrait?H*.76:H*1.902)
+ spanY=Math.min(Math.max(usable,240),portrait?W*1.83:W*.74)
+ const large=portrait?Math.min(spanX*.682,spanY*.406):Math.min(spanX*.363,spanY*.748)
+ const side=portrait?Math.min(spanX*.406,spanY*.253):Math.min(spanX*.207,spanY*.361)
+ for(const n of nodes){
+  n.X=portrait?n.altX:n.x;n.Y=portrait?n.altY:n.y
+  n.px=n.id==='day'?large:side*n.size
+  n.holder.style.width=n.px+'px'
+ }
+ dirty=true
+ if(active)showObject(aim(active))
 }
-picnic.append(div('rug'),board,stars(3))
-const basket=btn('Float with Pip',()=>open('focus'),'balloon',div('globe',el('i','','✦')),pip(),div('basket'))
-const counter=el('output','time','15:00')
-sky.append(div('tint'),basket,div('flight',el('h2','','Above the clouds'),counter,...linked('Sky',['focus','radio','chord'],'bubble')),stars(4))
-let breathing=false
-const breathe=btn('Follow the light',()=>{
- breathing=!breathing;breathe.setAttribute('aria-pressed',String(breathing))
- breathe.textContent=breathing?'Stop following':'Follow the light'
- if(!breathing)nightTitle.textContent='Drift awhile'
-},'bubble')
-const nightTitle=el('h2','','Drift awhile')
-const quiet=btn('Quiet light',()=>{main.classList.toggle('quiet')},'bubble','Quiet light')
-aurora.append(div('ribbon'),div('ribbon ribbon2'),div('starscape'),div('nightdesk',pip(),nightTitle,div('choices',...linked('Aurora',['sleep','tide'],'bubble'),breathe,quiet)),stars(6))
-let last=0,painted=-1,clock='',hold=0
+function showObject(n:typeof nodes[number]){
+ const target=Math.min(2.65,Math.min(W*.37,H*.56)/n.px)
+ if(!portrait&&W>910&&!still()){
+  world.set(n.X+Math.min(265,W*.2)/target/spanX,n.Y,target,false,true)
+  plane.dataset.active=n.id
+  n.holder.classList.add('featured')
+ }
+}
+function inspect(id:string){
+ if(dragging||performance.now()<blockClick)return
+ if(id!=='quick'&&!prior){
+  const n=aim(id);active=n.id;prior={...world.now}
+  showObject(n);dirty=true
+ }
+ open(id)
+}
+ui.restore=()=>{
+ if(!prior)return
+ const v=prior
+ prior=undefined;active='';delete plane.dataset.active
+ for(const n of nodes)n.holder.classList.remove('featured')
+ world.set(v.x,v.y,v.z,still());dirty=true
+}
+ui.home=()=>{ui.restore();world.home(still());dirty=true}
+ui.overview=()=>{
+ ui.restore()
+ if(world.target.z<.59)ui.home()
+ else{world.set(0,0,.493,still());dirty=true}
+}
 ui.go=i=>{
- world.go(i,still());main.classList.remove('quiet')
- const idx=world.target
- if(idx!==4&&breathing)breathe.click()
- pages.forEach((n,j)=>{n.inert=j!==idx})
- chapter.textContent='0'+(idx+1)+'  /  '+world.scene.toUpperCase();main.dataset.scene=world.scene;main.classList.toggle('entering',idx===1&&world.pos<1)
- dots.forEach((n,j)=>n.setAttribute('aria-current',String(j===idx)));prev.disabled=idx===0
- paint(world.pos);tone(335,.14);document.title='Daytrip · '+world.scene
+ ui.restore()
+ const n=aim(['day','passport','radio','arcade','quiet'][i])
+ world.set(n.X,n.Y,1,still());dirty=true
 }
-function paint(pos:number){
- if(painted===pos)return
- painted=pos
- pages.forEach((page,j)=>{
-  const d=j-pos,off=Math.abs(d)>=.9999
-  page.hidden=off
-  if(!off){page.style.transform=d?'translate3d(0,'+(d*15)+'%,0) scale('+(1-d*.19)+')':''
-   page.style.opacity=String(Math.min(1,1.48*(1-Math.abs(d))))}
- })
+let previous:View={x:0,y:0,z:0}
+function draw(v:View){
+ if(!dirty&&v.x===previous.x&&v.y===previous.y&&v.z===previous.z)return
+ previous=v;dirty=false
+ const overview=v.z<.645
+ main.classList.toggle('overview',overview)
+ const moved=Math.abs(wrap(v.x))>.07||Math.abs(wrap(v.y))>.07||Math.abs(v.z-1)>.08
+ hint.hidden=moved;returnKey.hidden=!moved
+ zoomIn.disabled=v.z>=2.39;zoomOut.disabled=v.z<=.48
+ const map=dock.querySelector('.map')!
+ map.setAttribute('aria-pressed',String(overview))
+ let best=10,closest='day'
+ for(const n of nodes){
+  const dx=wrap(n.X-v.x),dy=wrap(n.Y-v.y)
+  const x=W*.5+dx*spanX*v.z,y=cy+dy*spanY*v.z
+  const score=Math.hypot(dx,dy)
+  if(score<best){best=score;closest=n.id}
+  const size=n.px*v.z
+  const visible=Math.abs(x-W*.5)<W*.5+size*.46&&Math.abs(y-H*.5)<H*.5+size*.59
+  n.holder.hidden=!visible
+  n.holder.inert=!visible||x<12||x>W-12||y<18||y>H-18
+  if(!visible)continue
+  n.holder.style.transform='translate3d('+(x-n.px/2).toFixed(2)+'px,'+(y-n.px/2).toFixed(2)+'px,0) scale('+v.z.toFixed(4)+')'
+  n.tag.style.transform='translate(-50%,0) scale('+(1/Math.pow(v.z,.76)).toFixed(3)+')'
+ }
+ world.scene=features.find(f=>f.id===closest)?.anchor??scenes[0]
+ for(const n of sparkles){
+  n.star.hidden=portrait||overview
+  if(n.star.hidden)continue
+  const dx=wrap(n.x-v.x),dy=wrap(n.y-v.y)
+  n.star.style.transform='translate3d('+(W*.5+dx*spanX*v.z-24)+'px,'+(cy+dy*spanY*v.z-24)+'px,0) scale('+(v.z*n.size/48)+')'
+ }
+ field.style.backgroundPosition=(-v.x*spanX*v.z*.48)+'px '+(-v.y*spanY*v.z*.48)+'px'
 }
 function lighting(){
  const h=new Date().getHours(),s=db.data
  return s.light&&s.light!=='clock'?s.light:s.dark?'night':s.sunset?'sunset':h>=20||h<6?'night':h>=17?'sunset':'day'
 }
+let light=''
 ui.refresh=()=>{
- clock=lighting();main.dataset.light=clock;document.body.dataset.light=clock;main.dataset.decor=String(db.data.decor??0);main.dataset.place=String(db.data.place)
+ light=lighting();document.body.dataset.light=light
+ document.body.dataset.tint=String(db.data.decor??0)
+ document.body.dataset.shell=String(db.data.caseColor??0)
  document.body.classList.toggle('lite',still())
- document.querySelectorAll<HTMLImageElement>('main .pip').forEach(n=>n.src='./pip'+db.data.hat+'.svg')
- music.textContent=sound.on?'♫  On':'♫  Off';music.setAttribute('aria-pressed',String(sound.on))
- if(still()){world.go(world.target,true);shell.style.transform='';critter.style.translate=''}
+ music.replaceChildren(icon(sound.on?'music':'mute',18),el('span','',sound.on?'Sound on':'Sound off'))
+ music.setAttribute('aria-pressed',String(sound.on))
+ theme.replaceChildren(icon(light==='night'?'sun':'moon',19))
+ theme.title=light==='night'?'Use light mode':'Use charcoal mode'
+ if(still()&&!active){const c=world.target;world.set(c.x,c.y,c.z,true)}
+ dirty=true
 }
-ui.flash=()=>{shell.animate(still()?[{opacity:.8},{opacity:1}]:[{rotate:'0deg'},{rotate:'-8deg'},{rotate:'6deg'},{rotate:'0deg'}],{duration:420});void souvenir('Wish').catch(()=>say('Star charm ✦'))}
-const fx=effects(main,aurora,world,quality,still,ui)
+const fx=effects(main,fxSurface,world,quality,still,ui)
+let last=0,clockCheck=0
 function loop(t:number){
  const dt=t-last;last=t
- quality.add(dt);fx(t,db.data.weather??'clear')
- const pos=world.advance(dt)
- if(powerState!==world.power)screen()
- paint(pos)
- if(world.scene==='Meadow'&&!document.querySelector('dialog[open]')){
-  if(!still()&&quality.tier)critter.style.translate=(Math.sin(world.time*.47)*15)+'vw 0'
-  if(critter.dataset.state!==world.pip)critter.dataset.state=world.pip
- }
- if(world.scene==='Sky'){
-  if(counter.textContent!==ui.focus)counter.textContent=ui.focus
-  if(!still())basket.style.setProperty('--rise',String(ui.height))
- }
- if(world.scene==='Aurora'){
-  const phase=world.time*.72
-  if(!still()&&quality.tier>0)aurora.style.setProperty('--breath',String((1-Math.cos(phase))*.22))
-  const label=still()?'At your own pace':Math.sin(phase)>=0?'Breathe in':'Breathe out'
-  if(breathing&&nightTitle.textContent!==label)nightTitle.textContent=label
+ if(!document.hidden){
+  quality.add(dt);fx(t,db.data.weather??'clear')
+  draw(world.advance(dt))
+  if(t-clockCheck>=330){
+   clockCheck=t;showTime()
+   if(lighting()!==light)ui.refresh()
+   if(world.quiet)fxSurface.style.setProperty('--wave',String(still()?0:.5+Math.cos(world.time*.72)*.5))
+  }
  }
  requestAnimationFrame(loop)
 }
-const points=new Map<number,[number,number]>()
-let pinch=0,swipe=0,when=0
-main.addEventListener('pointerdown',e=>{
- if((e.target as HTMLElement).closest('button'))return
- points.set(e.pointerId,[e.clientX,e.clientY]);swipe=e.clientY;when=performance.now()
- if(world.scene==='Aurora')hold=window.setTimeout(()=>main.classList.add('quiet'),520)
+const points=new Map<number,{x:number;y:number}>()
+let dragging=false,blockClick=0,startX=0,startY=0,lastX=0,lastY=0,pinch=0
+field.addEventListener('pointerdown',e=>{
+ if(e.button!==0)return
+ points.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ startX=lastX=e.clientX;startY=lastY=e.clientY
+ if(points.size===2){const [a,b]=Array.from(points.values());pinch=Math.hypot(a.x-b.x,a.y-b.y);dragging=true}
 })
-main.addEventListener('pointermove',e=>{
- if(!still()&&e.pointerType==='mouse'&&quality.tier>0){
-  const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5
-  if(!world.target)shell.style.transform='perspective(1000px) rotateX('+(-y*10)+'deg) rotateY('+(x*12)+'deg) rotateZ(9deg)'
-  if(world.scene==='Meadow'&&(e.target as HTMLElement).closest('.critter'))world.touch()
- }
- if(points.has(e.pointerId))points.set(e.pointerId,[e.clientX,e.clientY])
+field.addEventListener('pointermove',e=>{
+ if(!points.has(e.pointerId))return
+ points.set(e.pointerId,{x:e.clientX,y:e.clientY})
+ if(!dragging&&Math.hypot(startX-e.clientX,startY-e.clientY)<6)return
+ field.setPointerCapture(e.pointerId);dragging=true;field.classList.add('moving')
  if(points.size===2){
-  const [a,b]=Array.from(points.values()),d=Math.hypot(a[0]-b[0],a[1]-b[1]);pinch||=d
-  if(Math.abs(d-pinch)>54){ui.go(world.target+(d>pinch?-1:1));points.clear();pinch=0}
+  const [a,b]=Array.from(points.values()),dist=Math.hypot(a.x-b.x,a.y-b.y)
+  if(pinch)world.zoom(zoomLevel(world.now.z*dist/pinch),((a.x+b.x-W)/2)/spanX,((a.y+b.y)/2-cy)/spanY,true)
+  pinch=dist
+ }else world.drag((e.clientX-lastX)/spanX,(e.clientY-lastY)/spanY)
+ lastX=e.clientX;lastY=e.clientY
+})
+for(const name of ['pointercancel','pointerup'] as const)window.addEventListener(name,e=>{
+ if(!points.delete(e.pointerId))return
+ pinch=0
+ if(points.size){const n=Array.from(points.values())[0];lastX=n.x;lastY=n.y;return}
+ if(dragging){blockClick=performance.now()+140;world.mode='idle'}
+ dragging=false;field.classList.remove('moving')
+})
+field.addEventListener('click',e=>{if(performance.now()<blockClick){e.stopPropagation();e.preventDefault()}},true)
+field.addEventListener('wheel',e=>{
+ if(e.ctrlKey&&!e.deltaY)return
+ e.preventDefault()
+ if(e.ctrlKey||e.metaKey||e.shiftKey)world.zoom(world.target.z*Math.exp(-e.deltaY*.007),(e.clientX-W/2)/spanX,(e.clientY-cy)/spanY,still())
+ else{
+  const {x,y,z}=world.target,k=(e.deltaMode?17:1)/z
+  world.set(x+e.deltaX*k/spanX,y+e.deltaY*k/spanY,z,still())
  }
-})
-for(const evt of ['pointerup','pointercancel'] as const)window.addEventListener(evt,e=>{
- clearTimeout(hold)
- if(points.has(e.pointerId)&&!pinch&&evt==='pointerup'&&Math.abs(swipe-e.clientY)>48&&performance.now()-when<750)ui.go(world.target+Math.sign(swipe-e.clientY))
- points.delete(e.pointerId);pinch=0
- if(e.target!==quiet)main.classList.remove('quiet')
-})
-let wheel=0
-main.addEventListener('wheel',e=>{if(e.ctrlKey||Math.abs(e.deltaY)<10||performance.now()-wheel<850)return;wheel=performance.now();ui.go(world.target+Math.sign(e.deltaY))},{passive:true})
+},{passive:false})
+let combo=''
 window.addEventListener('keydown',e=>{
- if(e.isComposing||e.repeat)return
- const key=e.key.toLowerCase()
- if((e.ctrlKey||e.metaKey)&&key==='k'){e.preventDefault();menu();return}
- const form=(e.target as HTMLElement).matches('input,textarea,select,[contenteditable]')
+ if(e.isComposing)return
+ const key=e.key.toLowerCase(),form=(e.target as HTMLElement).matches('input,textarea,select,[contenteditable]')
+ if((e.ctrlKey||e.metaKey)&&key==='k'){e.preventDefault();if(!e.repeat)menu();return}
  if(e.ctrlKey||e.metaKey||(form&&!e.altKey))return
- if(!form&&!document.querySelector('dialog[open]')){
+ const dialog=document.querySelector('dialog[open]')
+ if(!dialog&&!form&&!e.repeat){
   combo=(combo+key.replace('arrow','')).slice(-40)
-  if(combo.endsWith('upupdowndownleftrightleftrightba')){void souvenir('Pixel cat');open('sudo');return}
+  if(combo.endsWith('upupdowndownleftrightleftrightba')){void souvenir('Pixel star').catch(report);open('sudo');return}
+  if(combo.endsWith('leftrightleftrightb'))return
  }
  const f=features.find(f=>f.command===key)
- if(combo.endsWith('leftrightleftrightb'))return
- if(f&&(['h','g','l'].includes(key)||!document.querySelector('dialog[open]'))){e.preventDefault();open(f.id);return}
- if(document.querySelector('dialog[open]'))return
- if(main.classList.contains('quiet')&&['escape','tab','enter',' '].includes(key)){main.classList.remove('quiet');if(key!=='tab'){e.preventDefault();return}}
- if(key==='escape'){main.classList.remove('quiet');if(!world.target&&world.power!=='ready')back()}
- if(key==='/'){e.preventDefault();menu()}
- if(key==='arrowdown'||key==='pagedown')ui.go(world.target+1)
- if(key==='arrowup'||key==='pageup')ui.go(world.target-1)
- if(key==='arrowleft'||key==='arrowright'){
-  const d=key==='arrowleft'?-1:1
-  if(world.target===0&&world.power==='playing')choose(d);else ui.go(world.target+d)
+ if(f&&(['h','g','l'].includes(key)||!dialog)){e.preventDefault();if(!e.repeat)open(f.id);return}
+ if(dialog)return
+ if(key==='escape'||key==='0'||key==='home')ui.home()
+ if(key==='/'||key==='k'){e.preventDefault();menu()}
+ if(key==='+'||key==='=')zoom(1)
+ if(key==='-')zoom(-1)
+ if(key==='e')ui.overview()
+ const i=['arrowleft','arrowup','arrowright','arrowdown'].indexOf(key)
+ if(i>=0){
+  e.preventDefault()
+  const {x,y,z}=world.target
+  world.set(x+[-1,0,1,0][i]*.235/z,y+[0,-1,0,1][i]*.235/z,z,still())
  }
- if(key==='enter'&&e.target===document.body&&world.target===0)play()
 })
 db.onChange=ui.refresh;pref.onchange=ui.refresh
-ui.refresh();ui.go(0);requestAnimationFrame(loop)
-setInterval(()=>{if(clock!==lighting())ui.refresh()},30000)
-await restored;ui.refresh()
-observe();main.dataset.ready='true';rollover().catch(()=>say('Please reopen My day'))
+window.addEventListener('resize',measure)
+measure();showTime();ui.refresh();ui.home();draw(world.now);requestAnimationFrame(loop)
+await restored;ui.refresh();observe();main.dataset.ready='true'
+rollover().catch(()=>say('Please reopen My day'))
 if(db.error)say(db.error)
 if('serviceWorker' in navigator)navigator.serviceWorker.register(workerURL('cache')).catch(()=>say('Offline mode unavailable'))

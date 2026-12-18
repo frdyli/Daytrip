@@ -12,7 +12,7 @@ const bytes=(n:number)=>{
 }
 const speed=(n:number)=>n.toLocaleString('en-US',{maximumFractionDigits:2})
 const layers={
- Client:['Command palette','Handheld','Scene controls','Projection views'],
+ Client:['Command palette','Handheld','Canvas camera','Projection views'],
  Worker:['OffscreenCanvas','WebGPU','WebGL2','CSS fallback'],
  Storage:['Web Locks','IndexedDB log','Snapshot','Projection','BroadcastChannel'],
  Sync:['API gateway','Rate limiter','Write path','Sharded log','Vector clocks','Queue','Cache','Object store','E2E encryption','Geo replicas'],
@@ -20,8 +20,8 @@ const layers={
 }
 const explain:Record<string,string>={
  'Command palette':'UI · menu() filters the feature registry. The query stays in the menu.',
- 'Handheld':'UI · choose() changes the cartridge index. play() forwards its feature ID.',
- 'Scene controls':'UI · ui.go() targets a scene in World. Inactive scenes become inert.',
+ 'Handheld':'UI · Organizer keys dispatch Plan, Record and Focus commands.',
+ 'Canvas camera':'World.set() updates the camera. Wrap-around positions keep each item unique.',
  'Projection views':'Domain · readModels() selects stops, entries, cards, cover and quests.',
  'OffscreenCanvas':'Rendering · transferControlToOffscreen() hands a surface to a dedicated worker. The worker receives a clock and light level.',
  'WebGPU':'Worker · requestAdapter() selects a device. A WGSL pass draws bands using a uniform buffer.',
@@ -101,7 +101,7 @@ function capacityPanel(host:HTMLElement){
  draw()
 }
 async function fault(kind:string){
- if(kind==='Worker crash'){ui.crash();await new Promise(r=>setTimeout(r,500));return 'Worker trace · '+ui.trace.slice(-3).join(' → ')+'. CSS stays visible. Revisit Aurora to retry.'}
+ if(kind==='Worker crash'){ui.crash();await new Promise(r=>setTimeout(r,500));return 'Worker trace · '+ui.trace.slice(-3).join(' → ')+'. CSS stays visible. Reopen Quiet space to retry.'}
  if(kind==='Slow device'){const start=quality.label;for(let i=0;i<35;i++)quality.add(48);return start+' → '+quality.label+' with 35 injected 48 ms frames. A run of fast frames restores detail.'}
  if(kind==='Corrupt event'){
   try{project(freshFrame('test'),{version:2,seq:99,source:'lab',at:0,op:{type:'find',id:'x'}})}
@@ -147,7 +147,7 @@ function consolePanel(host:HTMLElement){
   const bins=[0,0,0,0,0],labels=['≤17','≤22','≤33','≤50','>50']
   for(const dt of quality.frames)bins[dt<=17?0:dt<=22?1:dt<=33?2:dt<=50?3:4]++
   bars.replaceChildren(...bins.map((n,i)=>{const x=div('bar',mono(labels[i]+' ms'),p(String(n)));x.style.setProperty('--fill',n/Math.max(...bins,1)*100+'%');return x}))
-  info.replaceChildren(h(quality.label+' · p95 '+quality.p95.toFixed(1)+' ms'),p('Heap · '+(heap?bytes(heap.usedJSHeapSize)+' estimated':'unavailable')),p('World → '+world.scene+' / Boot → '+world.power+' / Pip → '+world.pip),p('Worker · '+(ui.trace.join(' → ')||'Idle until Aurora')))
+  info.replaceChildren(h(quality.label+' · p95 '+quality.p95.toFixed(1)+' ms'),p('Heap · '+(heap?bytes(heap.usedJSHeapSize)+' estimated':'unavailable')),p('Canvas · '+world.scene+'  /  '+world.mode+'  /  '+Math.round(world.now.z*100)+'%'),p('Worker · '+(ui.trace.join(' → ')||'Idle until Quiet space')))
  }
  refresh();const handle=setInterval(()=>{if(host.isConnected)refresh();else clearInterval(handle)},800)
  host.append(mono('LAST 240 FRAMES  /  DEVICE ONLY'),bars,info,h('Replay a revision'))
@@ -191,7 +191,7 @@ function learning(host:HTMLElement){
   }))
   run.replaceChildren(mono(n+' EPISODES  /  SEED 781'),h(result.solved?'Arrived in '+(result.route.length-1)+' moves':'Still looking for a route'),p('Random baseline reached the goal in '+result.base+' of 100 trials within 36 moves. The gold path is one greedy rollout after training.'))
  }
- host.append(h('Teach Pip a route'),p('A tiny Q-learning agent starts from scratch on a synthetic map. It gets a reward for reaching the star and a small cost for each move. Your entries never enter training.'),row(btn('Reset policy',()=>learn(0)),btn('Train 360 episodes',()=>learn(360))),div('demoai',grid,run),
+ host.append(h('Teach an agent a route'),p('A tiny Q-learning agent starts from scratch on a synthetic map. It gets a reward for reaching the star and a small cost for each move. Your entries never enter training.'),row(btn('Reset policy',()=>learn(0)),btn('Train 360 episodes',()=>learn(360))),div('demoai',grid,run),
  h('Look inside the code'),p('Local BM25 retrieval over the feature list and decision cards. Results are source excerpts. No language model, telemetry or personal notes.'),query,row(btn('Find evidence',search),btn('Run evaluations',()=>{
   const rows=evaluate()
   test.replaceChildren(h(rows.filter(r=>r.pass).length+' / '+rows.length+' retrieval checks passed'),...rows.map(r=>p((r.pass?'✓ ':'× ')+r.query+' → '+(r.found??'abstained')+'  /  expected '+(r.expected??'abstention'))))

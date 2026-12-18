@@ -7,14 +7,14 @@ import type {Sticker} from '../domain/model.ts'
 
 const clamp=(x:number,min=0,max=100)=>Math.max(min,Math.min(x,max))
 const quests=[
- ['Wish','Touch the dangling star on the console.'],
- ['Moon key','Walk through the meadow door at night. You can set the light.'],
- ['Octave','Play the word “Pip” on the cloud piano.'],
+ ['Wish','Change your organizer case using the side switch.'],
+ ['Moon key','Open the moon and follow the light.'],
+ ['Octave','Play the word “sky” on the cloud piano.'],
  ['Feather','The command “gravity off” makes things lighter.'],
  ['Pearl','Drop three stars into the tide.'],
- ['Butterfly','Take Pip on a butterfly chase.'],
+ ['Butterfly','Keep a constellation in Passport.'],
  ['Arcade ribbon','Give the star a lift in Star ferry.'],
- ['Pixel cat','Try the old Konami code with the windows closed.']
+ ['Pixel star','Try the old Konami code with the windows closed.']
 ]
 export async function find(id:string){
  if(db.data.finds?.includes(id))return
@@ -23,27 +23,14 @@ export async function find(id:string){
 }
 tools.quest=()=>{
  const {body}=panel('A little side quest?')
- body.append(p('These can wait forever. Your souvenirs live in Passport.'),...quests.map(([id,hint])=>db.data.finds?.includes(id)?h('✦  '+id):p('◇  '+hint)),row(shortcut('arcade'),shortcut('chord'),shortcut('tide'),shortcut('pet')))
-}
-tools.pet=()=>{
- const {body}=panel('Pip’s garden')
- const cat=pic('pip'+db.data.hat+'.svg','pip'),poem=p(db.data.entries.length?'“I’m glad you stopped by again.”':'“There’s room for two in this patch of sun.”')
- const garden=div('garden',cat)
- function act(i:number){
-  const action=['prrr…','A butterfly! Let’s follow it.','An excellent place for a tiny nap.'][i]
-  poem.textContent=action
-  if(i===1){void find('Butterfly').catch(report);garden.classList.add('flutter')}
-  if(!still())cat.animate([{transform:'none'},{transform:['rotate(-10deg) scale(1.12)','translate(46px,-45px) rotate(12deg)','rotate(-28deg) scale(1,.77)'][i]},{transform:'none'}],{duration:900})
-  tone(600+120*i,.32)
- }
- body.append(garden,poem,row(...['Ear rub','Chase','Nap'].map((s,i)=>btn(s,()=>act(i)))),shortcut('passport'))
+ body.append(p('These can wait forever. Your souvenirs live in Passport.'),...quests.map(([id,hint])=>db.data.finds?.includes(id)?h('✦  '+id):p('◇  '+hint)),row(shortcut('arcade'),shortcut('chord'),shortcut('tide'),shortcut('thread')))
 }
 tools.phone=()=>{
- const {body,close}=panel('Pip’s phone')
+ const {body,close}=panel('Check in')
  const replies=['Calm','Tired','Unsure','Hopeful','Lonely','Stressed']
- const display=div('chat',mono('PIP  •  NOW'),p('What’s the weather like in your head?'))
+ const display=div('chat',mono('CHECK IN  •  NOW'),p('What’s the weather like in your head?'))
  body.append(div('phonecase',display,div('keys',...replies.map((s,i)=>btn(s,()=>{
-  tone(390+i*60,.23);display.replaceChildren(mono('YOU  ·  '+s),p('Pip  ♥  I’m here. Thanks for telling me.'),
+  tone(390+i*60,.23);display.replaceChildren(mono('YOU  ·  '+s),p('Take a minute if you need one.'),
   btn('Review check-in',()=>{close();log(1,[s])}))
  },'',mono('0'+(i+1)),s)))),p('Replies stay here unless you save a check-in.'))
 }
@@ -51,7 +38,7 @@ tools.tv=()=>{
  const {body,close}=panel('Mood TV'),moods=groups[1][1]
  let ch=0
  const title=h(''),eye=div('eye',el('i')),screen=div('tvglass',eye,title)
- const tune=()=>{title.textContent='CH '+(ch+1)+'  ·  '+moods[ch];screen.style.background='hsl('+(ch*45+35)+' 90% 81%)';eye.style.rotate=ch*8-20+'deg';tone(340+ch*51)}
+ const tune=()=>{title.textContent='CH '+(ch+1)+'  ·  '+moods[ch];screen.style.background='hsl('+(ch*45+35)+' 27% 82%)';eye.style.rotate=ch*8-20+'deg';tone(340+ch*51)}
  const dial=slider('Channel',1,moods.length,1,v=>{ch=v-1;tune()})
  body.append(div('crt',screen,dial),primary('Use this mood',()=>{close();log(1,[moods[ch]])}));tune()
 }
@@ -61,12 +48,12 @@ function melody(keys:number[]){
  keys.slice(0,18).forEach((n,j)=>tone(notes[n%notes.length],.44,j*.16))
 }
 tools.chord=()=>{
- const {body}=panel('Cloud piano'),input=textBox('A word to play','Meadow'),line=div('score')
+ const {body}=panel('Cloud piano'),input=textBox('A word to play','Moonlight'),line=div('score')
  const play=()=>{
   const seq=Array.from(input.value.toLowerCase()).map(s=>s.charCodeAt(0)%8).slice(0,18)
   line.replaceChildren(...seq.map(n=>{const k=btn('Play note '+(n+1),()=>tone(notes[n],.45),'note','♪');k.style.marginBottom=n*7+'px';return k}))
   melody(seq)
-  if(input.value.toLowerCase()==='pip')return find('Octave')
+  if(input.value.toLowerCase()==='sky')return find('Octave')
  }
  input.maxLength=18
  body.append(p('Each letter plays one of eight notes. Nothing is saved.'),input,line,primary('Play word',play),btn('Enable sound',()=>{sound.on=true;tone();ui.refresh()}))
@@ -109,7 +96,7 @@ tools.arcade=()=>{
  let lane=2,y=0,star=1,won=false
  const sky=div('game'),hint=p('Steer left or right. Give a falling star a ride. Nothing is lost if it drifts past.')
  function draw(){
-  const a=el('span','','✦'),b=pic('pip'+db.data.hat+'.svg','catcher')
+  const a=el('span','','✦'),b=pic('./objects/charm.webp','catcher')
   a.style.left=(star*20+10)+'%';a.style.top=(8+y*13)+'%';b.style.left=(lane*20+10)+'%'
   sky.replaceChildren(a,b)
  }
@@ -160,10 +147,10 @@ function canvasTool(type:'paint'|'tide'|'thread'){
   if(i>=0){e.preventDefault();x=clamp(x+[-25,0,25,0][i],0,1000);y=clamp(y+[0,-25,0,25][i],0,530);pos.textContent=Math.round(x/10)+'%, '+Math.round(y/5.3)+'%'}
  }
  clear()
- body.append(canvas,row(pos,...['#ff6974','#ffcf45','#5942b9','#65dace','#188752'].map((c,i)=>{
+ body.append(canvas,row(pos,...['#ba7585','#d6b37f','#736a96','#82a7bc','#558677'].map((c,i)=>{
   const b=btn(['Berry','Sun','Iris','Sky','Leaf'][i],()=>{color=c;last=undefined;say(b.getAttribute('aria-label')!+' selected')},'swatch','');b.style.background=c;return b
  })),p(type==='thread'?'Connect the stars to invent a constellation.':'Tap to leave a mark. Keyboard users can move with the arrows and press Space.'),
- row(btn('Clear',clear),btn('Save PNG',()=>canvas.toBlob(b=>{if(b)download(b,'Daytrip-art.png')})),primary('Keep in Passport',async()=>{await db.commit({type:'post',card:{...card('',type),art:canvas.toDataURL()}},type);say('Saved to Passport')})))
+ row(btn('Clear',clear),btn('Save PNG',()=>canvas.toBlob(b=>{if(b)download(b,'Daytrip-art.png')})),primary('Keep in Passport',async()=>{await db.commit({type:'post',card:{...card('',type),art:canvas.toDataURL()}},type);if(type==='thread')await find('Butterfly');say('Saved to Passport')})))
 }
 tools.paint=()=>canvasTool('paint');tools.tide=()=>canvasTool('tide');tools.thread=()=>canvasTool('thread')
 tools.sudo=()=>{
