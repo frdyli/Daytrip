@@ -1,7 +1,8 @@
 import {freshFrame,project,cadence,migrate,legacyKey,validate,type Action,type Frame,type RecordV2,type Data} from '../domain/model.ts'
 
 export function day(d=new Date()){return [d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')}
-type Meta={generation:string;seq:number}
+import {active,newKey,putStart,seal,start,unseal} from './vault.ts'
+type Meta={generation:string;seq:number;format?:number}
 export type Receipt={seq:number;at:number;source:string;type:string}
 function receipt(r:RecordV2):Receipt{return {seq:r.seq,at:r.at,source:r.source,type:r.op.type}}
 const request=<T>(q:IDBRequest<T>)=>new Promise<T>((ok,no)=>{q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})
@@ -42,21 +43,49 @@ export class Store{
   try{const result=await fn(tx.objectStore('events'),tx.objectStore('state'));await done;return result}
   catch(e){try{tx.abort()}catch{}await done.catch(()=>{});throw e}
  }
+ private async upgrade(){
+  // Convert a valid cleartext v2 save in place. Abort the entire transaction on any failure.
+  await exclusive(()=>this.transaction('readwrite',async(e,s)=>{
+   const meta:Meta|undefined=await request(s.get('head'))
+   if(!meta||meta.format===1)return
+   if(meta.format)throw Error('Newer format')
+   const snapshot:Frame=await request(s.get('snapshot'))
+   validate(snapshot.data)
+   const rows:RecordV2[]=await request(e.getAll())
+   const check=rows.filter(r=>r.seq>snapshot.seq).reduce(project,snapshot)
+   if(check.seq!==meta.seq)throw Error('Invalid save')
+   const key=await active(s,newKey())
+   s.put(key,'key');s.put(await active(s,seal(key,'frame',snapshot)),'snapshot')
+   for(let i=0;i<rows.length;i+=32){
+    const boxes=await active(s,Promise.all(rows.slice(i,i+32).map(r=>seal(key,'event',r))))
+    boxes.forEach(b=>e.put(b))
+   }
+   s.put({...meta,format:1},'head')
+  }))
+ }
+ private async records(events:IDBObjectStore,state:IDBObjectStore,range:IDBKeyRange){
+  const key:CryptoKey=await request(state.get('key'))
+  const rows=await request(events.getAll(range))
+  return active(state,Promise.all(rows.map(b=>unseal<RecordV2>(key,'event',b))))
+ }
  private async load(events:IDBObjectStore,state:IDBObjectStore,header:Meta){
-  const frame:Frame=await request(state.get('snapshot'))||freshFrame(day())
+  const key:CryptoKey=await request(state.get('key'))
+  const frame=await active(state,unseal<Frame>(key,'frame',await request(state.get('snapshot'))))
   validate(frame.data)
-  const tail:RecordV2[]=await request(events.getAll(IDBKeyRange.lowerBound(frame.seq,true)))
+  const tail:RecordV2[]=await this.records(events,state,IDBKeyRange.lowerBound(frame.seq,true))
   const current=tail.reduce(project,frame)
   if(current.seq!==header.seq)throw Error('Inconsistent event head')
   return current
  }
  async init(){
   try{
+   await this.upgrade()
    await this.refresh()
    const raw=!this.sandbox&&localStorage.getItem(legacyKey)
    if(!this.saved&&raw){
     const original=migrate(JSON.parse(raw),day())
     if(original.remember)await this.enable(original)
+    else this.frame={...freshFrame(day()),data:original}
    }
    if(typeof BroadcastChannel!=='undefined'){
     this.channel=new BroadcastChannel(this.name+':heads')
@@ -69,7 +98,7 @@ export class Store{
    const meta:Meta|undefined=await request(s.get('head'))
    if(!meta)return
    const frame=await this.load(e,s,meta)
-   const rows:RecordV2[]=await request(e.getAll(IDBKeyRange.lowerBound(Math.max(1,frame.seq-249))))
+   const rows:RecordV2[]=await this.records(e,s,IDBKeyRange.lowerBound(Math.max(1,frame.seq-249)))
    return {frame,meta,rows}
   })
   if(result){
@@ -90,9 +119,10 @@ export class Store{
    const id=crypto.randomUUID()
    const rec:RecordV2={version:2,op:{type:'start',value:data},at:Date.now(),seq:1,source:'storage'}
    const frame=project(freshFrame(day()),rec)
+   const sealed=await start(await newKey(),frame,rec)
    const added=await this.transaction('readwrite',async(e,s)=>{
     if(await request(s.get('head')))return false
-    e.add(rec);s.put({generation:id,seq:1},'head');s.put(frame,'snapshot');return true
+    putStart(s,e,id,sealed);return true
    })
    if(!added){
     if(input){await this.refresh();return}
@@ -127,9 +157,10 @@ export class Store{
      if(meta?.generation!==generation)throw Error('This save was cleared or replaced in another tab.')
      const prev=meta.seq===this.frame.seq?this.frame:await this.load(e,s,meta)
      const next=run(prev)
-     e.add(next.rec);s.put({...meta,seq:next.frame.seq},'head')
+     const key:CryptoKey=await request(s.get('key'))
+     e.add(await active(s,seal(key,'event',next.rec)));s.put({...meta,seq:next.frame.seq},'head')
      if(this.sandbox&&this.quotaFault)throw new DOMException('Injected before commit','QuotaExceededError')
-     if(next.frame.seq%cadence===0)s.put(next.frame,'snapshot')
+     if(next.frame.seq%cadence===0)s.put(await active(s,seal(key,'frame',next.frame)),'snapshot')
      return next
     }))
    }else{result=run(this.frame);this.temp.push(result.rec)}
@@ -146,12 +177,13 @@ export class Store{
    const rec:RecordV2={version:2,seq:1,at:Date.now(),op:{type:'start',value:validate({...data,remember:keep})},source:'storage'}
    const frame=project(freshFrame(day()),rec)
    const id=keep?crypto.randomUUID():''
+   const sealed=keep?await start(await newKey(),frame,rec):null
    if(this.saved||keep||erase){
     await this.transaction('readwrite',async(e,s)=>{
      const meta:Meta|undefined=await request(s.get('head'))
      if((meta?.generation||'')!==generation||(meta&&meta.seq!==expected))throw Error('Save changed in a different tab.')
      e.clear();s.clear()
-     if(keep){e.add(rec);s.put({generation:id,seq:1},'head');s.put(frame,'snapshot')}
+     if(sealed)putStart(s,e,id,sealed)
     })
     if(!this.sandbox)try{localStorage.removeItem(legacyKey)}catch{this.error='Check browser site storage to finish removing the legacy copy.'}
     this.channel?.postMessage({seq:1})
@@ -161,7 +193,7 @@ export class Store{
   }))
  }
  async inspect(seq:number){
-  const rows:RecordV2[]=this.saved?await this.transaction('readonly',async(e)=>request(e.getAll(IDBKeyRange.upperBound(seq)))):this.temp.filter(r=>r.seq<=seq)
+  const rows:RecordV2[]=this.saved?await this.transaction('readonly',async(e,s)=>this.records(e,s,IDBKeyRange.upperBound(seq))):this.temp.filter(r=>r.seq<=seq)
   const frame=rows.reduce(project,freshFrame(day()))
   return {seq:frame.seq,stops:frame.data.stops.length,notes:frame.data.entries.length,cards:frame.data.cards.length}
  }

@@ -13,13 +13,16 @@ import {zoomLevel,wrap,type View} from '../simulation/machine.ts'
 import {sound,tone,waves} from '../audio/sound.ts'
 import {el,div,pic,btn,mono,say,report} from './kit.ts'
 import {icon,objectPath} from './icons.ts'
-import {db,world,quality,ui,still,pref,open,rescue,menu,tools,restored} from './shell.ts'
+import {db,world,quality,ui,still,pref,open,rescue,menu,tools,restore} from './shell.ts'
 
 const toys=['arcade','quest','paint','thread','disc','chord','tide','tv','sudo','gravity off','gravity on','xyzzy']
 async function souvenir(id:string){const game=await import('./play.ts');await game.find(id)}
 for(const name of toys)tools[name]=async()=>{await import('./play.ts');return tools[name]()}
 for(const id of ['learn','blueprint'])tools[id]=async()=>{const lab=await import('./blueprint.ts');lab.blueprint(id==='learn'?'Learning lab':'Atlas')}
 
+import {verifyAge,launch,accepted} from './daily.ts'
+import './ink.ts'
+await verifyAge()
 const main=document.querySelector('main')!,field=div('field'),plane=div('plane'),fxSurface=div('atmosphere')
 field.setAttribute('aria-label','Objects · drag to explore or use arrow keys')
 field.setAttribute('role','region')
@@ -58,7 +61,7 @@ const top=el('header','',el('h1','',logo),homeDate(),div('utils',assistantKey,mu
 const pins=div('pins')
 const dock=el('nav','dock')
 dock.setAttribute('aria-label','Daily tools')
-for(const [name,id,svg] of [['Today','day','today'],['Journal','journal','book'],['Record','quick','plus'],['Meals','meals','meals'],['Explore','map','grid']]){
+for(const [name,id,svg] of [['Today','today','today'],['Journal','journal','book'],['Record','quick','plus'],['Meals','meals','meals'],['Explore','map','grid']]){
  const b=btn(name,()=>id==='map'?ui.overview():open(id),'dockitem '+id,icon(svg,19),el('span','',name))
  dock.append(b)
 }
@@ -259,7 +262,7 @@ window.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&key==='k'){e.preventDefault();if(!e.repeat)menu();return}
  if(e.ctrlKey||e.metaKey||(form&&!e.altKey&&key!=='escape'))return
  const dialog=[...document.querySelectorAll<HTMLDialogElement>('dialog[open]')].at(-1)
- if(key==='escape'&&dialog?.classList.contains('work')){
+ if(key==='escape'&&dialog?.matches('.work,.hub')){
   e.preventDefault();dialog.close();return
  }
  if(!dialog&&!form&&!e.repeat){
@@ -269,6 +272,7 @@ window.addEventListener('keydown',e=>{
  }
  const f=features.find(f=>f.command===key)
  if(f&&(['h','g','l'].includes(key)||!dialog)){e.preventDefault();if(!e.repeat)open(f.id);return}
+ if(dialog?.classList.contains('hub')&&f){e.preventDefault();if(!e.repeat)open(f.id);return}
  if(dialog)return
  if(key==='escape'||key==='0'||key==='home')ui.home()
  if(key==='/'||key==='k'){e.preventDefault();menu()}
@@ -285,7 +289,10 @@ window.addEventListener('keydown',e=>{
 db.onChange=ui.refresh;pref.onchange=ui.refresh
 window.addEventListener('resize',measure)
 measure();showTime();ui.refresh();ui.home();draw(world.now);requestAnimationFrame(loop)
-await restored;ui.refresh();observe();main.dataset.ready='true'
+await restore();ui.refresh();observe();main.dataset.ready='true'
 rollover().catch(()=>say('Please reopen My day'))
 if(db.error)say(db.error)
+let startDesk=false
+try{startDesk=localStorage.getItem('daytrip.start')==='desk'}catch{}
+if(!startDesk)launch('today')
 if('serviceWorker' in navigator)navigator.serviceWorker.register(workerURL('cache')).catch(()=>say('Offline mode unavailable'))

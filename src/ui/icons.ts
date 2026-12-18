@@ -1,4 +1,5 @@
 const paths:Record<string,string>={
+ gear:'M3 7h7M14 7h7M10 4v6M3 17h12M19 17h2M15 14v6',
  plus:'M12 4v16M4 12h16',minus:'M4 12h16',
  heart:'M12 20C10 18 3 14 3 9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 5-7 9-9 11Z',
  ground:'M12 2V22M2 12H22M5 5l14 14M5 19 19 5',

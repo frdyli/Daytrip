@@ -12,7 +12,7 @@ const places=['Cloud Bay','Apricot Pier','Moonlit Cove'],hats=['Headphones','Sta
 export const primary=(label:string,fn:Click)=>btn(label,fn,'primary')
 export const shortcut=(id:string)=>btn(features.find(f=>f.id===id)?.label||id,()=>open(id))
 export const follow=(id:string)=>()=>open(id)
-const status=()=>el('small','',db.saved?'Saved on this browser in plain text.':'Temporary · Reloading clears this session.')
+const status=()=>el('small','',db.saved?'Encrypted in this browser. People using this profile can still read it.':'Temporary · Reloading clears this session.')
 const ask=(title:string,msg:string,yes:string,fn:Click)=>{
  const {body,close}=panel(title)
  body.append(p(msg),primary(yes,async()=>{await fn();close()}),btn('Cancel',close))
@@ -65,22 +65,6 @@ tools.help=()=>{
  p('Open Menu or press ⌘ / Ctrl + K to find a tool. Use Tab and Enter, arrow keys to travel and Esc to leave a window. Add Alt to the support shortcuts while typing.'),div('keymap',...features.filter(f=>f.command).map(f=>el('span','',el('kbd','',f.command.toUpperCase()),' '+f.label))),status(),shortcut('settings'))
 }
 const paused=()=>db.data.until>Date.now()
-function demo(line:boolean){
- const {body}=panel(line?'Weight graph':'Calorie scan','review')
- if(paused()){body.append(p('Review is paused. You can still write.'));return}
- const preview=div('sample')
- const go=btn(line?'Show sample line':'Scan sample label',()=>{
-  if(line){
-   if(preview.childNodes.length){preview.replaceChildren();go.textContent='Show sample line';return}
-   const n=el('canvas');n.width=600;n.height=130;n.setAttribute('aria-label','A fictional line with small fluctuations, without a goal or scale.')
-   const c=n.getContext('2d')!;c.strokeStyle='#6049be';c.lineWidth=7;c.beginPath();[74,59,77,65,71,56,80,70].forEach((y,i)=>c.lineTo(10+i*82,y));c.stroke()
-   preview.append(n);go.textContent='Hide line'
-  }else preview.replaceChildren(h('Sample recognised'),p('Fictional label · 180 kcal. This stays out of your log.'))
- })
- if(!line)preview.append(div('barcode'))
- body.append(mono('FICTIONAL DEMO'),p('Only example data is used. No camera, personal measurements or daily targets.'),preview,go)
-}
-tools.scan=()=>demo(false);tools.graph=()=>demo(true)
 export function cover(){
  const n=div('cd')
  for(const s of db.data.stickers??[]){
@@ -119,7 +103,7 @@ export function log(i:number,initial:string[]=[],prefill='',inline?:{body:HTMLDi
  })
  if(i===0)body.append(status(),save,...(inline?.back?[]:[shortcut('meals')]))
  else body.append(status(),save)
- if([0,5].includes(i))body.append(shortcut(i===0?'scan':'graph'))
+ if(i===0)body.append(shortcut('food'))
 }
 tools.sleep=()=>log(4)
 export function hidden(){
@@ -305,7 +289,10 @@ function settings(){
   body.replaceChildren(status(),...(db.error?[p(db.error)]:[]),primary(db.saved?'Switch to temporary mode':'Save on this device',async()=>{
    if(db.saved)ask('Remove saved copy?','Keep the current session in memory and erase this browser’s stored copy. Other tabs will reset.','Switch to temporary',async()=>{await db.replace(db.data,false,seq);draw()})
    else{await db.enable();draw()}
-  }),row(history('undo'),history('redo'),btn('Backup & restore',storage)),h('Appearance & motion'),btn('Organizer case',follow('style')),
+  }),row(history('undo'),history('redo'),btn('Backup & restore',storage)),row(shortcut('privacy'),shortcut('today')),h('Appearance & motion'),btn('Choose start screen',()=>{
+    const box=panel('Start screen')
+    for(const label of ['Today','Desk'])box.body.append(btn(label,()=>{localStorage.setItem('daytrip.start',label.toLowerCase());box.close();say('Start screen saved')}))
+   }),btn('Organizer case',follow('style')),
   choose('light',['clock','day','sunset','night'],db.data.light??(db.data.dark?'night':db.data.sunset?'sunset':'clock')),
   choose('weather',['clear','petals','fireflies','rain','snow'],db.data.weather??'clear'),
   btn(db.data.lite?'Turn off Lightweight':'Lightweight mode',async()=>{await set('lite',!db.data.lite,'settings',seq);draw()}),
@@ -313,7 +300,7 @@ function settings(){
   btn('Choose quick logs',hidden),h('Tools'),row(...features.filter(f=>['help','passport','radio','blueprint','pets','assistant','pantry'].includes(f.id)).map(f=>shortcut(f.id))),
   p('Daytrip is not medical care or emergency response. Local saves are readable by anyone with access to this browser profile. Your phone and laptop have separate saves.'),
   btn('Erase everything',()=>ask('Erase everything?','Remove all Daytrip data from this browser, including postcards and preferences. You can’t undo this.','Erase all data',async()=>{
-   await db.replace(seed(day()),false,seq,true);ui.eraseDrafts();reset();waves(false);sound.on=false;ui.home();ui.refresh()
+   await db.replace(seed(day()),false,seq,true);try{localStorage.removeItem('daytrip.adult');localStorage.removeItem('daytrip.start');sessionStorage.removeItem('daytrip.here')}catch{}ui.eraseDrafts();reset();waves(false);sound.on=false;ui.home();ui.refresh()
    document.querySelectorAll('dialog').forEach(n=>n.close());close();say('Session reset')
   })))
  }

@@ -5,7 +5,7 @@ import {World,Quality} from '../simulation/machine.ts'
 import {btn,el,div,p,mono,textBox,report} from './kit.ts'
 export const db=new Store(),world=new World(),quality=new Quality()
 let ready=false
-export const restored=db.init().then(()=>{ready=true})
+export async function restore(){await db.init();ready=true}
 export const pref=matchMedia('(prefers-reduced-motion: reduce)')
 export const still=()=>pref.matches||!!db.data.lite||!!(navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData
 export const tools:Record<string,()=>unknown>={}
@@ -13,10 +13,7 @@ export const ui={eraseDrafts:()=>{},pageAt:(_t:number)=>{},mount:(_d:HTMLDialogE
 export function open(id:string){
  if(id==='menu')return menu()
  if(id==='home'){ui.home();return}
- if(!ready&&!['support','ground','low','help'].includes(id)){
-  void restored.then(()=>open(id))
-  return
- }
+ if(!ready&&!['support','ground','low','privacy'].includes(id))return
  const f=features.find(x=>x.id===id)
  if(!tools[id]){report(Error('Please reopen '+(f?.label??'this tool')+'.'));return}
  try{Promise.resolve(tools[id]()).catch(report)}catch(e){report(e)}
@@ -52,7 +49,7 @@ export function panel(title:string,cls=''){
  d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}})
  nested?.dispatchEvent(new Event('suspend'))
  document.body.append(d)
- if(!document.querySelector('dialog:modal')&&ui.mount(d,title)){
+ if(!document.querySelector('dialog:modal')&&(cls==='hub'||ui.mount(d,title))){
   main.inert=true;if(nested)nested.inert=true
   d.show();cap.querySelector('button')?.focus({preventScroll:true})
  }else d.showModal()
@@ -60,7 +57,7 @@ export function panel(title:string,cls=''){
 }
 export function menu(){
  const {body,close,d}=panel('Menu','palette'),input=textBox('Search tools and objects…'),list=div('commands')
- const first=['calendar','day','journal','quick','assistant','meals','pantry','pets','book','settings','focus','passport','quest','blueprint','help']
+ const first=['today','food','move','calendar','day','journal','quick','assistant','meals','pantry','pets','book','settings','focus','passport','quest','blueprint','help']
  const rank=(id:string)=>first.includes(id)?first.indexOf(id):first.length
  const commands=features.slice().sort((a,b)=>rank(a.id)-rank(b.id))
  const draw=()=>{

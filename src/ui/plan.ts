@@ -4,13 +4,14 @@ import {date,select,after,key,stops,entries,month,dateName,dateControls,readingP
 import {day} from '../storage/store.ts'
 import {shortcut,primary,rollover,set} from './tools.ts'
 import {mealPlanner} from './organize.ts'
+import {shoppingRows} from './kitchen.ts'
 import {features} from '../domain/registry.ts'
 import type {Stop} from '../domain/model.ts'
 import {suggest} from '../domain/pantry.ts'
 import {icon} from './icons.ts'
 
 const savePlan=(value:Stop[],seq=db.frame.seq,d=key())=>db.commit({type:'plan',date:d,value},'day',seq)
-function listPlan(redraw:()=>void){
+export function listPlan(redraw:()=>void){
  const seq=db.frame.seq,which=key(),list=stops().slice(),n=div('itinerary')
  const update=async()=>{await savePlan(list,seq,which);redraw()}
  function edit(i=-1){
@@ -48,7 +49,7 @@ function recap(){
  if(meals.length)summary.append(h('On the menu'),...meals.map(m=>btn('Edit '+m.text,()=>open('meals'),'agenda',mono(m.slot),m.text)))
  const notes=entries().slice().sort((a,b)=>a.t-b.t)
  if(notes.length)summary.append(h('Moments'),...notes.map(e=>btn('Read '+e.type,()=>{
-  if(e.type==='Journal'){ui.pageAt(e.t);open('journal')}else open('book')
+  if(e.type==='Journal'){ui.pageAt(e.t);open('journal')}else if(e.type==='Food')open('food');else if(e.type.startsWith('Movement')||e.type==='Body')open('move');else open('book')
  },'agenda',mono(new Date(e.t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})),div('moment',el('strong','',e.type),document.createTextNode(e.note.slice(0,50)||e.tags.join(' · ')||(e.page?.voice?'Voice note':e.page?.photo?'Photo':e.page?.stamps.length?'Stickers':''))))))
  if(!meals.length&&!notes.length&&!readingPaused())summary.append(p('Plans, check-ins and journal pages for this date will appear here.'))
  return summary
@@ -64,12 +65,12 @@ tools.day=async()=>{
 }
 tools.calendar=async()=>{
  await rollover()
- const previous=[...document.querySelectorAll<HTMLDialogElement>('.work[open]')].at(-1)
+ const previous=[...document.querySelectorAll<HTMLDialogElement>('.work[open],.hub[open]')].at(-1)
  const {body,d,close}=panel('Calendar')
  function draw(){
-  const pick=(v:Date)=>{select(v);if(previous&&['Journal','My day','Meal planner','Record','Day assistant'].includes(previous.ariaLabel??''))close();else draw()}
+  const pick=(v:Date)=>{select(v);if(previous&&['Journal','My day','Meal planner','Record','Day assistant','Today','Food','Move & Body'].includes(previous.ariaLabel??''))close();else draw()}
   const left=div('calLeft',month(date(),pick),row(btn('Today',()=>pick(new Date())),shortcut('book')))
-  const right=div('calRight',mono(dateName()),row(shortcut('journal'),shortcut('quick'),shortcut('meals')),listPlan(draw),recap())
+  const right=div('calRight',mono(dateName()),row(shortcut('journal'),shortcut('food'),shortcut('move')),listPlan(draw),recap())
   body.replaceChildren(left,right)
  }
  d.addEventListener('resume',draw);draw()
@@ -106,7 +107,7 @@ tools.pantry=()=>{
   const ideas=suggest(input.value)
   const shopping=db.data.shopping??[]
   results.replaceChildren()
-  if(shopping.length)results.append(h('Shopping list'),...shopping.map(s=>btn('Remove '+s,async()=>{await set('shopping',shopping.filter(x=>x!==s),'pantry');draw()},'agenda',icon('ok',17),s)))
+  if(shopping.length)results.append(h('Shopping list'),shoppingRows(draw))
   if(!ideas.length&&input.value.trim())results.append(p('No recipe matches yet. Try a different ingredient or make your own menu.'),btn('Make my own',()=>mealPlanner(input.value.slice(0,300))))
   for(const {title,have,missing,method} of ideas){
    const go=row(primary('Plan this',()=>mealPlanner(title)))

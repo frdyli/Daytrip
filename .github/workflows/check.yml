@@ -1,13 +1,14 @@
-name: Prepare Daytrip food data and offline reader
+name: Test Daytrip canvas
 on:
   push:
     branches: [daytrip-studio]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  reference:
+  test:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 7
     steps:
       - uses: actions/checkout@v4
         with:
@@ -15,24 +16,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Generate pinned reader lockfile
+      - run: npm ci --ignore-scripts --no-fund --no-audit
+      - name: Strict checks and test pyramid
         run: |
-          npm install --ignore-scripts --no-fund --no-audit
-          ls node_modules/@zxing/library/umd
-          find node_modules/@tesseract.js-data -name '*.traineddata.gz'
-          ls node_modules/tesseract.js-core
-          npm install --ignore-scripts --no-fund --no-audit --prefix native
-      - name: Prepare USDA SR Legacy reference for manual ingredient selection
-        if: always()
-        run: |
-          curl --max-time 100 --retry 2 -fsSL 'https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip' -o /tmp/reference.zip
-          python scripts/usda.py /tmp/reference.zip
+          result=0
+          npm run check || result=1
+          node --test tests/*.test.mjs || result=1
+          npm run build
+          npm start >/tmp/server.log 2>&1 &
+          sleep 1
+          npm run browser || result=1
+          exit "$result"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: studio-check
           path: |
-            reference/
+            captures/
             package-lock.json
-            native/package-lock.json
           retention-days: 1

@@ -5,11 +5,13 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 os.environ['DAYTRIP_MESH']='1'
 import collection as C
 from friends import friends
+from daily import daily
 from mathutils import Vector
 import bpy
 out=Path('public/shapes')
 out.mkdir(exist_ok=True,parents=True)
 C.objects.update({k:v for k,v in friends.items() if k in ['bunny','pup','bear']})
+C.objects.update(daily)
 def part(o,name):
     p=o
     while p:

@@ -191,14 +191,15 @@ function learning(host:HTMLElement){
   }))
   run.replaceChildren(mono(n+' EPISODES  /  SEED 781'),h(result.solved?'Arrived in '+(result.route.length-1)+' moves':'Still looking for a route'),p('Random baseline reached the goal in '+result.base+' of 100 trials within 36 moves. The shaded path is one greedy rollout after training.'))
  }
- host.append(h('Teach an agent a route'),p('A tiny Q-learning agent starts from scratch on a synthetic map. It gets a reward for reaching the star and a small cost for each move. Your entries never enter training.'),row(btn('Reset policy',()=>learn(0)),btn('Train 360 episodes',()=>learn(360))),div('demoai',grid,run),
+ host.append(h('Food and movement'),p('The Nutrition Engine runs local dish retrieval and scenario tests. Movement suggestions use a separate feedback policy.'),btn('Inspect nutrition',()=>nutritionLab(panel('Nutrition Engine').body)),h('Teach an agent a route'),p('A tiny Q-learning agent starts from scratch on a synthetic map. It gets a reward for reaching the star and a small cost for each move. Your entries never enter training.'),row(btn('Reset policy',()=>learn(0)),btn('Train 360 episodes',()=>learn(360))),div('demoai',grid,run),
  h('Look inside the code'),p('Local BM25 retrieval over the feature list and decision cards. Results are source excerpts. No language model, telemetry or personal notes.'),query,row(btn('Find evidence',search),btn('Run evaluations',()=>{
   const rows=evaluate()
   test.replaceChildren(h(rows.filter(r=>r.pass).length+' / '+rows.length+' retrieval checks passed'),...rows.map(r=>p((r.pass?'✓ ':'× ')+r.query+' → '+(r.found??'abstained')+'  /  expected '+(r.expected??'abstention'))))
  })),test,answer)
  learn(0);search()
 }
-const panels:Record<string,(n:HTMLElement)=>void>={Atlas:atlas,Sequence:sequence,Console:consolePanel,Scale:capacityPanel,Chaos:chaos,Decisions:records,'Learning lab':learning}
+import {nutritionLab} from './engine-ui.ts'
+const panels:Record<string,(n:HTMLElement)=>void>={Atlas:atlas,'Nutrition Engine':nutritionLab,Sequence:sequence,Console:consolePanel,Scale:capacityPanel,Chaos:chaos,Decisions:records,'Learning lab':learning}
 export function blueprint(name='Atlas'){
  const {body,d,cap}=panel('Daytrip Blueprint','os blueprint')
  const nav=div('launchers'),slot=div('slot')

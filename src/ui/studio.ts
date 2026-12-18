@@ -4,15 +4,15 @@ import {div,btn,pic,el,report} from './kit.ts'
 import {dateName} from './dates.ts'
 
 const products:Record<string,string>={
- 'My day':'organizer',Calendar:'calendar',Record:'phone','Check in':'phone',Journal:'journal',Focus:'headphones',Mixtape:'disc',
+ 'Plate':'plate','Gym bag':'sport','Food library':'basket','Plan the week':'calendar','Our table':'letter','Menu helper':'plate','My day':'organizer',Calendar:'calendar',Record:'phone','Check in':'phone',Journal:'journal',Focus:'headphones',Mixtape:'disc',
  'Meal planner':'calendar',Letters:'letter',Passport:'camera','Doodle card':'pencils','Star ferry':'game','Coastal radio':'stereo',
- 'Loop studio':'tape','Quiet space':'moon','A little side quest?':'charm',Companions:'bunny',Pantry:'calendar',
+ 'Loop studio':'tape','Quiet space':'moon','A little side quest?':'charm',Companions:'bunny',Pantry:'basket',
  'Day assistant':'laptop',Logbook:'journal','Make a postcard':'letter','Organizer case':'organizer',
  'Cloud piano':'stereo','Idea jar':'charm','Star tide':'moon','Star thread':'moon'
 }
 export function send(d:HTMLDialogElement,action:string){d.dispatchEvent(new CustomEvent('pose',{detail:action}))}
 export function desk(){
- const scenes=document.querySelectorAll<HTMLDialogElement>('dialog[open].work')
+ const scenes=document.querySelectorAll<HTMLDialogElement>('dialog[open].work,dialog[open].hub')
  for(const d of scenes)d.close()
 }
 ui.mount=(d,title)=>{

@@ -25,7 +25,7 @@ export function select(d:Date){
 export function updateDate(){
  const value=dateName().replace(/,? \d{4}$/,'')
  for(const el of document.querySelectorAll('.nowdate'))el.textContent=value
- const dock=document.querySelector('.dock .day span');if(dock)dock.textContent=key()===day()?'Today':'Plan'
+ const dock=document.querySelector('.dock .today span');if(dock)dock.textContent=key()===day()?'Today':'Plan'
 }
 export function homeDate(){
  return div('datebar',btn('Yesterday or previous date',()=>select(after(date(),-1)),'datearrow',icon('left',16)),
@@ -58,6 +58,13 @@ export function month(view:Date,choose:(d:Date)=>void){
    const b=btn(dateName(d),()=>choose(d),'datecell',String(d.getDate()))
    b.classList.toggle('outside',d.getMonth()!==cursor.getMonth())
    if(marks.has(id)||stops(d).length)b.classList.add('marked')
+   const events=readingPaused()?[]:db.data.entries.filter(e=>sameDay(e,d))
+   const flags=[(db.data.meals??[]).some(m=>m.date===id)?'plan':'',...events.map(e=>e.type==='Food'?'food':e.type==='Movement'||e.type==='Movement plan'?'move':e.type==='Body'?'body':e.type==='Journal'?'journal':'')].filter(Boolean)
+   if(flags.length){
+    const indicators=[...new Set(flags)]
+    b.append(div('dayMarks',...indicators.map(name=>el('i',name))))
+    b.title=indicators.join(' · ');b.setAttribute('aria-description',b.title)
+   }
    if(id===day())b.setAttribute('aria-current','date')
    b.setAttribute('aria-pressed',String(id===key()))
    if(id===key())b.dataset.selected='true'

@@ -39,7 +39,7 @@ test('pantry compares normalized ingredients and explains missing items',()=>{
 })
 test('each renderable has valid indexed geometry and all phone keys have separate joints',()=>{
  const files=fs.readdirSync('public/shapes').filter(x=>x.endsWith('.mesh'))
- assert.equal(files.length,18)
+ assert.equal(files.length,21)
  for(const f of files){
   const raw=gunzipSync(fs.readFileSync('public/shapes/'+f))
   const from=raw.readUInt32LE()+4,h=JSON.parse(raw.subarray(4,from).toString())

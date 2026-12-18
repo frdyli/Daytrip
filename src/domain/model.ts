@@ -1,11 +1,13 @@
 /** Pure model. No device capabilities, wall clock, random IDs, DOM or storage. */
+import {validOptions,validDetail,validInk,type Options,type Ink,type Detail} from './health.ts'
 export type Stop=[string,number,string,boolean?]
 export type Overlay={art:string;x:number;y:number;size:number;angle:number}
-export type Entry={page?:{stamps:Overlay[];photo?:string;voice?:string};key?:string;t:number,type:string,tags:string[],mood:string[],urges:string[],helped:string[],note:string}
+export type Entry=Detail&{page?:{ink?:Ink[];links?:number[];stamps:Overlay[];photo?:string;voice?:string};key?:string;t:number,type:string,tags:string[],mood:string[],urges:string[],helped:string[],note:string}
 export type Card={place:number,hat:number,date:string,stamp:string,text:string,art?:string}
 export type Sticker={x:number,y:number,size:number,angle:number,glyph:string}
-export type Meal={date:string;slot:string;text:string}
+export type Meal={id?:string;date:string;slot:string;text:string}
 export type Data={
+ options?:Options
  routes?:Record<string,Stop[]>;pet?:{name:string;kind:string;follow:boolean;bow:boolean};pantry?:string;shopping?:string[]
  meals?:Meal[];ideas?:string[];caseColor?:number
  day:string; name:string; place:number; hat:number; dark:boolean; sunset?:boolean; lite?:boolean
@@ -16,7 +18,7 @@ export const seed=(day:string):Data=>({day,name:'',place:0,hat:0,dark:false,reme
  stops:[['Take a quiet moment',6,'ground'],['Choose one thing to focus on',7,'focus'],['Write a postcard to myself',8,'post']]})
 export const legacyKey='daytrip.private.v1'
 export const cadence=24
-export const fields=['stops','entries','cards','name','place','hat','dark','sunset','lite','hidden','decor','light','weather','stickers','finds','until','day','meals','ideas','caseColor','routes','pet','pantry','shopping'] as const
+export const fields=['stops','entries','cards','name','place','hat','dark','sunset','lite','hidden','decor','light','weather','stickers','finds','until','day','meals','ideas','caseColor','routes','pet','pantry','shopping','options'] as const
 type Field=typeof fields[number]
 const list=(a:unknown):a is string[]=>Array.isArray(a)&&a.every(t=>typeof t==='string')
 function range(n:number,max:number){return Number.isInteger(n)&&n>=0&&n<=max}
@@ -25,7 +27,7 @@ export const pets=['bunny','pup','bear']
 function validPage(e:Entry){
  const t=e.page
  return (!e.key||typeof e.key==='string')&&(!t||(
-  Array.isArray(t.stamps)&&t.stamps.length<=20&&t.stamps.every(a=>decals.includes(a.art)&&[a.angle,a.size,a.x,a.y].every(Number.isFinite)&&a.size>=4&&a.size<=50&&a.x>=0&&a.x<=100&&a.y>=0&&a.y<=100)
+  validInk(t.ink??[])&&(t.links??[]).every(Number.isFinite)&&Array.isArray(t.stamps)&&t.stamps.length<=20&&t.stamps.every(a=>decals.includes(a.art)&&[a.angle,a.size,a.x,a.y].every(Number.isFinite)&&a.size>=4&&a.size<=50&&a.x>=0&&a.x<=100&&a.y>=0&&a.y<=100)
   &&(!t.photo||t.photo.length<=1700000&&/^data:image\/(jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(t.photo))
   &&(!t.voice||t.voice.length<=2750000&&/^data:audio\/(mp4|webm|ogg);base64,[A-Za-z0-9+/=]+$/.test(t.voice))))
 }
@@ -34,7 +36,7 @@ export function validate(s:Data):Data{
  const valid=typeof s?.day==='string'&&typeof s.name==='string'&&typeof s.remember==='boolean'
  &&['dark','lite','sunset'].every(k=>!(k in s)||typeof s[k as 'dark']==='boolean')
  &&range(s.place,2)&&range(s.hat,2)&&range(s.decor??0,2)&&Number.isFinite(s.until)
- &&Array.isArray(s.entries)&&s.entries.every(e=>validPage(e)&&Number.isFinite(e.t)&&typeof e.note==='string'&&typeof e.type==='string'&&[e.tags,e.urges,e.mood,e.helped].every(list))
+ &&validOptions(s.options??{})&&Array.isArray(s.entries)&&s.entries.every(e=>validDetail(e)&&validPage(e)&&Number.isFinite(e.t)&&typeof e.note==='string'&&typeof e.type==='string'&&[e.tags,e.urges,e.mood,e.helped].every(list))
  &&stopList(s.stops)&&Object.entries(s.routes??{}).every(([key,v])=>/^\d{1,4}-\d{1,2}-\d{1,2}$/.test(key)&&stopList(v))
  &&list(s.shopping??[])&&typeof(s.pantry??'')==='string'
  &&(!s.pet||pets.includes(s.pet.kind)&&typeof s.pet.name==='string'&&typeof s.pet.follow==='boolean'&&typeof s.pet.bow==='boolean')

@@ -1,3 +1,4 @@
+import {pencil} from './ink.ts'
 import {decals,type Overlay,type Entry} from '../domain/model.ts'
 import {db,ui,panel,tools,open,still} from './shell.ts'
 import {date,select,after,dateName,dateStamp,month,key,entries,readingPaused} from './dates.ts'
@@ -68,7 +69,7 @@ tools.journal=()=>{
  }
  async function save(){
   if(!free())return false
-  if(!value.trim()&&!page.photo&&!page.voice&&!page.stamps.length){say('Write something or add a keepsake first.');return false}
+  if(!value.trim()&&!page.photo&&!page.voice&&!page.stamps.length&&!page.ink?.length&&!page.links?.length){say('Write something or add a keepsake first.');return false}
   if(!readable())return false
   busy=saveButton.disabled=true
   try{
@@ -197,7 +198,27 @@ tools.journal=()=>{
    if(Math.abs(dx)>34&&Math.abs(dy)<Math.abs(dx)*.55)(dx<0?next:previous).click()
   }
   pager.title='Swipe the page number to turn the page'
-  paper.append(dates,surface,media,options,stickerTray,div('journaltools',toggle,btn('Add photo',()=>input.click(),'bookkey',icon('today',16),'Photo'),input,recButton,saveButton),pager,message)
+  const pen=pencil(surface,page.ink??=[],changed)
+  const related=entries().filter(e=>['Movement plan','Movement','Food'].includes(e.type))
+  const links=div('pageLinks')
+  if(related.length){
+   const picker=el('select')
+   picker.setAttribute('aria-label','Link meal or movement')
+   function choices(){
+    const notes=related.filter(e=>!page.links?.includes(e.t))
+    const placeholder=el('option','','Link a meal or movement…');placeholder.value=''
+    picker.replaceChildren(placeholder,...notes.map(e=>{
+     const option=el('option','',e.type+' · '+(e.note||e.tags.join(' · ')).slice(0,58))
+     option.value=String(e.t);return option
+    }))
+    links.replaceChildren(...(notes.length?[picker]:[]),...related.filter(e=>page.links?.includes(e.t)).map(e=>btn('Unlink '+e.type,()=>{
+     page.links=page.links?.filter(t=>t!==e.t);changed();choices()
+    },'chip',(e.note||e.type).slice(0,24),icon('close',12))))
+   }
+   picker.onchange=()=>{if(picker.value){(page.links??=[]).push(Number(picker.value));changed();choices()}}
+   choices()
+  }
+  paper.append(dates,links,surface,pen.toolbar,media,options,stickerTray,div('journaltools',pen.toggle,toggle,btn('Add photo',()=>input.click(),'bookkey',icon('today',16),'Photo'),input,recButton,saveButton),pager,message)
   const spread=div('spread',left,paper)
   body.replaceChildren(div('bookback',btn('Close cover',showCover,'',icon('book',17),'Cover'),btn('Journal calendar',()=>open('calendar'),'',icon('today',16),'Calendar'),btn('Save settings',()=>open('settings'),'',db.saved?'Saved locally':'Keep on device')),spread)
  }

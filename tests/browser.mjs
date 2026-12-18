@@ -2,8 +2,9 @@ import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 fs.mkdirSync('captures',{recursive:true})
-const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--disable-gpu-compositing','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']})
+const browser=await chromium.launch({...(process.env.BROWSER_PATH?{executablePath:process.env.BROWSER_PATH}:{channel:'chrome'}),args:['--enable-unsafe-swiftshader','--disable-gpu-compositing','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']})
 const errors=[]
+const deskFixture=p=>p.addInitScript(()=>{localStorage.setItem('daytrip.adult','yes');localStorage.setItem('daytrip.start','desk')})
 process.env.TZ="Asia/Singapore"
 const axe=fs.readFileSync('node_modules/axe-core/axe.min.js','utf8')
 async function audit(p,label){
@@ -21,7 +22,7 @@ async function verify(){
  try{
   p.on('pageerror',e=>{console.log('error:',e.message);errors.push(e.message)})
   const address='http://127.0.0.1:8040/'
-  await p.goto(address);await p.locator('main[data-ready]').waitFor()
+  await deskFixture(p);await p.goto(address);await p.locator('main[data-ready]').waitFor()
   await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
   await p.evaluate(()=>{
    const d=new Date()
@@ -100,7 +101,7 @@ async function layout(){
  const p=await browser.newPage({reducedMotion:'reduce',hasTouch:true,timezoneId:'Asia/Singapore'})
  p.setDefaultTimeout(6500)
  try{
-  await p.goto('http://127.0.0.1:8040/')
+  await deskFixture(p);await p.goto('http://127.0.0.1:8040/')
   await p.locator('main[data-ready]').waitFor()
   await p.evaluate(()=>document.fonts.ready)
   for(const [width,height] of [[320,568],[375,667],[430,932],[768,1024],[844,390],[1024,768],[1440,900],[1920,1080]]){
@@ -168,7 +169,7 @@ async function check(width,height){
   if(name==='start')assert.ok(await p.locator('.display').evaluate(n=>{const b=n.getBoundingClientRect(),r=document.querySelector('.dock').getBoundingClientRect();return b.top>0&&b.bottom<r.top&&b.left>=0&&b.right<innerWidth}),'Screen overlap')}
  const click=t=>p.getByRole('button',{name:t,exact:true}).first().click()
  try{
-  await p.goto('http://127.0.0.1:8040/')
+  await deskFixture(p);await p.goto('http://127.0.0.1:8040/')
   await p.locator('main[data-ready]').waitFor();await p.waitForFunction(()=>Array.from(document.images).every(i=>i.complete&&i.naturalWidth>0))
   await snap('start')
   await click('Explore');await p.locator('.overview').waitFor();await snap('all')
@@ -259,7 +260,7 @@ async function voiceTest(){
  page.on('pageerror',e=>errors.push(e.message))
  const tap=name=>page.getByRole('button',{name,exact:true}).first().click()
  try{
-  await page.goto('http://127.0.0.1:8040/')
+  await deskFixture(page);await page.goto('http://127.0.0.1:8040/')
   await page.locator('main[data-ready]').waitFor()
   await tap('Record')
   await page.locator('.modelzone[data-mode="3d"]').waitFor()
