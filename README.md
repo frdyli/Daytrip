@@ -2,24 +2,32 @@
 
 [Open Daytrip on a phone or laptop](https://frdyli.github.io/Daytrip/)
 
-A calendar, journal and flip phone on one open desk. Drag in any direction, or choose **Explore** to find the whole collection. Select an object and drag it to see the sides and back. On the desk, a light, a clock and a little companion follow your day.
+Daytrip is a local-first meal planner, movement notebook and illustrated journal for adults. One selected day connects Today, Food, Move & Body and Journal. **Explore desk** opens the original spatial collection with three new Blender objects. Drag to move, choose a tool and rotate it.
 
 **Daytrip is not medical care or emergency response.** It cannot monitor you, check your safety or contact anyone. Support, Grounding and Low energy stay within reach on the canvas and in dialogs. There are no activity quotas, streaks or missed-day penalties.
 
 ## Start here
 
+Confirm you are 18 or older. Only the confirmation is retained. **Settings → Save on this device** keeps your entries after you close the tab. Start online and let the offline download complete. On iPad use Safari’s **Share → Add to Home Screen** and open the installed copy before entering your first data. Installations and browser profiles can have separate storage.
+
+- **Today** lets you add a food note without a search. Select a day in the strip, change weeks or open the full calendar. Tap a planned dish to record it once. That entry also appears in Food and in the calendar. Open the plan to edit it.
+- **Food** offers free text, favourites, optional recipe matching and ingredient details. **Scan or add** reads an English label or product barcode from a photo, with review before saving. Barcodes only search your device. **Plan the week** suggests a slot for seven days. Swap dishes, scale recipes and send missing ingredients to a grouped shopping list.
+- **Menu helper** compares names from a menu with preferences. **Our table** lets you exchange individual restaurant and dish cards with friends. Filter them locally by neighbourhood or dietary note. No public feed, location tracking or live restaurant directory.
+- **Move & Body** offers movement and rest plans, an optional feedback question, a week of qualitative body and sleep check-ins and optional video links.
+- **Food details** defaults to Gentle. Hide numbers also conceals times in the daily feed and quantities in recipes. Show ranges reveals uncertain per-food protein, fibre and sodium estimates. Calendar dates, times in time pickers, raw notes, product codes and developer diagnostics may still show digits.
+
 - **Calendar** opens from the date at the top. Select any day, add a stop, then open Meals, Record or Journal. Dots show dates with plans or saved moments. **Today** returns you to the current day in the calendar. My day shows the selected date, its tasks, meal ideas and saved moments.
-- **Journal** opens by tapping its cover. Write directly on the paper. Add a photo, a voice clip or stickers. Drag a sticker or use the arrow keys to place it. Select it to turn or resize it. Choose **Save page**. Use **+ Page** for another on the same day. Press the arrows or swipe the page number to flip. On a small screen, tap the date for the full calendar.
+- **Journal** opens by tapping its cover. Type on the paper, use Scribble in the text field where supported, or tap **Pen** for pressure-sensitive vector ink. Undo or redo a stroke, then link the page to a saved meal or movement entry. Add a photo, a voice clip or stickers. Drag a sticker or use the arrow keys to place it. Select it to turn or resize it. Choose **Save page**. Use **+ Page** for another on the same day. Press the arrows or swipe the page number to flip. On a small screen, tap the date for the full calendar.
 - **Record** opens the flip phone. Tap the lid, then use keys 1–6 for Food, Mood, Movement, Water, Sleep and Body. 7 opens Journal, 8 Calendar and 9 Logbook. The centre key or 0 toggles voice recording. # stops, and * folds the phone. Preview a clip before choosing **Keep voice note** to add it as a journal page. All primary actions also have text controls.
 - **Assistant** uses the active plan and pantry on this device. Try adding a reminder, bringing forward a task from yesterday or planning tomorrow. Reminders live inside the app. The assistant has no access to journal text through its suggestion logic.
 - **Meals → Pantry** matches ingredients against a short local recipe collection. Review what's missing, make a shopping list and choose **Plan this**. Meal ideas and actual check-ins are separate. **Record this** starts a draft that you can change before saving.
 - **Companions** lets you name a bunny, puppy or bear, turn it around and play together. Choose **Follow me** to follow a mouse or respond to a tap in empty space. Reduced motion keeps the companion still. Play is independent of your logs and days away.
-- **Logbook** can search and filter older entries, delete a note, show what appeared together and pause review for 1, 24 or 72 hours. The optional label scan and graph use fictional examples only. A review pause is a local preference. It does not hide meal plans or cards.
+- **Logbook** can search and filter older entries, delete a note, show what appeared together and pause review for 1, 24 or 72 hours. A review pause is a local preference. It does not hide meal plans or cards.
 - **Menu** finds every tool. Search for Settings to turn on device saving or change the light, weather, motion and name.
 
 ## Your data
 
-A new session is temporary. Enable **Menu → Settings → Save on this device** to keep a local copy before closing or refreshing. Saves are plain text within this browser profile. The phone and laptop have separate saves. **Backup & restore** exports an encrypted file for manual transfer. Keep the passphrase safe. Erasing site storage, browser eviction and losing the device can remove your copy.
+A new session is temporary. Enable **Menu → Settings → Save on this device** to keep a local copy before closing or refreshing. Saved records use a non-extractable AES-GCM key stored alongside the encrypted records. Anyone with this browser profile or code execution on the origin can still open them. The phone and laptop have separate saves. **Backup & restore** exports an encrypted file for manual transfer. Keep the passphrase safe. Erasing site storage, browser eviction and losing the device can remove your copy.
 
 This release reads previous Daytrip data. The old postcard accessory index now selects a headphones, star or moon motif. Existing drawing files, messages, stamps and dates stay intact. Optional fields preserve dated plans, meals, recipes, the handheld finish, journal media, pantry and companion preferences. A page holds one photo, one voice note of up to 45 seconds and up to 20 stickers. Add pages for more. Drafts stay in this tab until saved. Closing or reloading can discard them.
 
@@ -82,7 +90,17 @@ Use `npm run build` after changes. Close all app tabs and reopen to activate a n
 
 Read the [interaction brief](docs/brief.md), [architecture and scale exercise](docs/architecture.md), [decision index](docs/decisions.md), [security model](docs/security.md) and [testing and operations runbook](docs/operations.md).
 
+## Product and engineering notes
+
+- [Milestones and interaction paths](docs/brief.md) · [Privacy](docs/privacy.md) · [Security](docs/security.md)
+- [Nutrition Engine, file format, evaluation and data licences](docs/nutrition.md)
+- [Capacitor iOS prototype and App Store review checklist](docs/ios.md)
+- [Architecture](docs/architecture.md) · [Operations](docs/operations.md) · [Blender sources](art/README.md)
+
 ## Known limits
+
+- Planning and food estimates do not set intake budgets, weight-loss targets or exercise offsets. Movement never changes food estimates. The body summary is qualitative. Manual estimates and food suggestions cannot verify allergens or a venue’s recipe.
+- The Apple Health prototype, native reminders and WidgetKit source are separate from Pages. Device testing, signing, widget target configuration and release review remain open.
 
 - Personal data is local to a browser and origin. Hard deletion, restore and switching off saving reset history. Backups are portable current state, without event history. Large artwork and long journals increase local storage use.
 - The desk uses lightweight Cycles renders. Selecting an object loads its 3D viewer. Without WebGL2 or gzip decompression the text controls and stills remain usable. Voice needs a secure origin, microphone permission and a supported MediaRecorder format. A browser may not play audio recorded in another format.

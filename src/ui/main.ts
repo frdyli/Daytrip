@@ -295,4 +295,4 @@ if(db.error)say(db.error)
 let startDesk=false
 try{startDesk=localStorage.getItem('daytrip.start')==='desk'}catch{}
 if(!startDesk)launch('today')
-if('serviceWorker' in navigator)navigator.serviceWorker.register(workerURL('cache')).catch(()=>say('Offline mode unavailable'))
+if(/^https?:$/.test(location.protocol)&&'serviceWorker' in navigator)navigator.serviceWorker.register(workerURL('cache')).catch(()=>say('Offline mode unavailable'))

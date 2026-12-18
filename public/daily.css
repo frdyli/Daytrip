@@ -21,8 +21,8 @@
 .coverArt img{position:absolute;width:34%;inset:3% auto auto 4%;filter:drop-shadow(5px 18px 14px #35364c26)}
 .coverArt img:nth-child(1){rotate:-23deg}
 .coverArt img:nth-child(2){width:62%;top:28%;left:21%;rotate:16deg;z-index:2}
-.coverArt img:nth-child(3){top:1%;left:66%;width:30%;rotate:30deg}
-.coverArt img:nth-child(4){left:65%;top:64%;rotate:12deg;z-index:3}
+.coverArt img:nth-child(3){top:1%;left:62%;width:30%;rotate:30deg}
+.coverArt img:nth-child(4){left:62%;top:64%;rotate:12deg;z-index:3}
 .coverArt img:nth-child(5){width:10%;top:5%;left:45%}
 .coverArt img:nth-child(6){width:8%;left:5%;top:61%}
 [data-light=night] .hub[open]{--blush:#493b45;--blue:#354355;--marine:#d0e3fb;--mist:#304642;--stroke:#eeeff424}
@@ -174,7 +174,9 @@ summary{cursor:pointer;font-size:14px;font-weight:600;padding:6px 0}
  .wordmark{font-size:24px;gap:1px}.wordmark img{width:22px}
  .datePick{gap:0;position:static;translate:none}
  .datePick button{padding-inline:7px;gap:4px;font-size:12px;background:none;box-shadow:none}
- .datePick button svg{width:14px}.datePick .nowLink{display:none}
+ .datePick button svg{width:14px}.datePick .nowLink{position:static;display:flex;height:40px;min-height:40px;padding-inline:5px;text-decoration:underline}
+ .hubTop:has(.nowLink) .wordmark{font-size:0;gap:0}
+ .hubTop:has(.nowLink) .logoBtn{width:39px;justify-content:center}
  .topActions{gap:3px}.topActions button{width:34px;min-height:36px;background:none;box-shadow:none}
  .hubTop{padding:5px 12px;padding-top:max(env(safe-area-inset-top),5px);gap:1px}
  .petImage{width:27%}
@@ -203,4 +205,11 @@ summary{cursor:pointer;font-size:14px;font-weight:600;padding:6px 0}
  .hubTop{padding-block:0}.hub>.rescue{min-height:30px;padding:0}.hub>.rescue button{min-height:33px}
 }
 @media(prefers-reduced-motion:reduce){.hub *,.coverArt *{transition:none!important}}
-
+.dock .quick{transition:box-shadow .18s,opacity .2s}
+.work .spread .journaltools .bookkey{color:#383b4d}
+.work .spread .journaltools .bookkey[aria-pressed=true]{background:#354363;color:#fffefa;box-shadow:inset 0 0 0 1px #202843}
+@media(max-width:354px){
+ .hubTop:has(.nowLink) .datePick svg{display:none}
+ .hubTop:has(.nowLink) .topActions{gap:1px}
+ .hubTop .wordmark{font-size:22px;gap:2px}
+}

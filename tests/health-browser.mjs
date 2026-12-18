@@ -75,7 +75,12 @@ export async function healthCheck(browser,errors,audit){
    await go('Previous week')
    assert.equal(await p.locator('.lineEntry').count(),0)
    await go('Return to today')
-   if(width===1366)await reader(p,go)
+   if(width===1366){await reader(p,go);await barcode(p)}
+   if(width===390)await plan(p,go,esc,snap)
+   if(width===820){
+    await go('Settings');await go('day');await p.locator('[aria-label="day"][aria-pressed=true]').waitFor()
+    await esc();await snap('light');await audit(p,'light')
+   }
    console.log('PASS daily',width)
   }catch(e){
    errors.push('daily '+width)
@@ -100,4 +105,42 @@ async function reader(p,go){
  assert.match(await p.locator('.scanState').innerText(),/Check each/)
  assert.equal(await p.getByPlaceholder('Protein · g').inputValue(),'12')
  console.log('PASS offline label reader')
+}
+async function barcode(p){
+ // Known EAN-13 check digit, parity for leading 4.
+ const code='4006381333931'
+ const image=await p.evaluate(code=>{
+  const L=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011']
+  const flip=s=>s.replace(/[01]/g,c=>c==='1'?'0':'1')
+  const bits='101'+[...code.slice(1,7)].map((n,i)=>'LGLLGG'[i]==='G'?flip([...L[n]].reverse().join('')):L[n]).join('')+'01010'+[...code.slice(7)].map(n=>flip(L[n])).join('')+'101'
+  const c=document.createElement('canvas');c.width=615;c.height=280
+  const ctx=c.getContext('2d')
+  ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='black'
+  for(let i=0;i<bits.length;i++)if(bits[i]==='1')ctx.fillRect(70+i*5,15,5,250)
+  return c.toDataURL().split(',')[1]
+ },code)
+ await p.locator('[aria-label="Read barcode file"]').setInputFiles({name:'test.png',mimeType:'image/png',buffer:Buffer.from(image,'base64')})
+ await p.getByText('Code read.',{exact:false}).waitFor({timeout:12500})
+ assert.equal(await p.getByPlaceholder('Barcode digits').inputValue(),code)
+ console.log('PASS offline barcode reader')
+}
+async function plan(p,go,esc,snap){
+ await go('Food');await go('Plan the week');await go('Plant-based');await snap('week')
+ await go('Add week to plan')
+ await p.getByText('Your menu is on the calendar.').waitFor()
+ await go('Add missing groceries')
+ await p.getByText('Missing items added to Groceries').waitFor()
+ await esc();await go('Today')
+ await p.locator('.planLine').first().click()
+ await p.locator('.lineEntry[aria-label^="Read Food"]').nth(2).waitFor()
+ await go('Food');await go('Menu helper');await go('Try an example')
+ await p.getByText('Ingredients unknown. Ask the venue.').waitFor()
+ await snap('menu')
+ await esc()
+ await go('Our table');await go('Make a card')
+ await p.getByPlaceholder('A dish I love').fill('Soup')
+ await go('Keep card');await go('Share card')
+ const data=await p.getByPlaceholder('Only this card will be shared').inputValue()
+ assert.equal(data,'Daytrip table 1\n'+JSON.stringify({dish:'Soup',place:'',area:'',diet:'',message:''}))
+ console.log('PASS week plan, groceries, menu and card privacy')
 }

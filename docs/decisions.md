@@ -48,7 +48,7 @@ Export without a server. Options included plain JSON or authenticated envelope.
 
 AES-GCM with a random IV and salt. Derive the key with PBKDF2-SHA256, 600000 iterations.
 
-No password recovery. Live device storage is still plain text. Reject invalid ciphertext before mutation.
+No password recovery. Saved events have a separate device key accessible to this browser profile. Reject invalid ciphertext before mutation.
 
 ## 7 · Renderer
 

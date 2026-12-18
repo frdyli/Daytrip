@@ -1,13 +1,13 @@
 import {recipes,recipeMatches,normal,type Dish} from './food.ts'
 export function shortlist(names:string[],diet:string,prefer:string,pantry:string){
  const words=prefer.split(/[,，\n]/).map(normal).filter(Boolean)
- return names.flatMap(line=>{
+ return names.map(line=>{
   const recipe=recipes.find(r=>[r.name,...r.aliases].map(normal).includes(normal(line)))
-  if(!recipe)return [{line,recipe,rank:-1,why:'Ingredients unknown. Ask the venue.'}]
+  if(!recipe)return {line,recipe,rank:-1,why:'Ingredients unknown. Ask the venue.'}
   const fits=diet==='Any'||recipe.kind===diet||diet==='Vegetarian'&&recipe.kind==='Plant-based'
   const likes=words.filter(w=>normal([line,...recipe.parts.map(p=>p[0])].join(' ')).includes(w))
   const onHand=recipeMatches(recipe,pantry)
-  return [{line,recipe,rank:fits?1+likes.length*3+onHand.length*.2:-2,why:!fits?'Different recipe ingredients':likes.length?'Includes '+likes.join(', '):recipe.kind+' recipe'}]
+  return {line,recipe,rank:fits?1+likes.length*3+onHand.length*.2:-2,why:!fits?'Different recipe ingredients':likes.length?'Includes '+likes.join(', '):recipe.kind+' recipe'}
  }).sort((a,b)=>b.rank-a.rank)
 }
 export function makeWeek(diet:string,pantry:string,prefer:string,offset=0){

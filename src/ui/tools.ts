@@ -301,7 +301,7 @@ function settings(){
   btn('Choose quick logs',hidden),h('Tools'),row(...features.filter(f=>['help','passport','radio','blueprint','pets','assistant','pantry'].includes(f.id)).map(f=>shortcut(f.id))),
   p('Daytrip is not medical care or emergency response. Local saves are readable by anyone with access to this browser profile. Your phone and laptop have separate saves.'),
   btn('Erase everything',()=>ask('Erase everything?','Remove all Daytrip data from this browser, including postcards and preferences. You can’t undo this.','Erase all data',async()=>{
-   await db.replace(seed(day()),false,seq,true);try{localStorage.removeItem('daytrip.adult');localStorage.removeItem('daytrip.start');sessionStorage.removeItem('daytrip.here')}catch{}ui.eraseDrafts();reset();waves(false);sound.on=false;ui.home();ui.refresh()
+   await db.replace(seed(day()),false,seq,true);if(tools.apple)await import('./native.ts').then(m=>m.cancelReminder()).catch(report);try{localStorage.removeItem('daytrip.adult');localStorage.removeItem('daytrip.start');sessionStorage.removeItem('daytrip.here')}catch{}ui.eraseDrafts();reset();waves(false);sound.on=false;ui.home();ui.refresh()
    document.querySelectorAll('dialog').forEach(n=>n.close());close();say('Session reset')
   })))
  }

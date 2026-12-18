@@ -13,8 +13,8 @@ Use Node 24, Chrome Stable and a plain HTTP server bound to loopback. Install pi
 
 ## Budgets
 
-- The build sums uncompressed deployable application assets. There are separate limits of 1,550,000 bytes for the 18 compressed meshes and 1,750,000 bytes for all other assets. The individual file ceiling is 520,000 bytes. This conservative sum includes lazily imported modules. The generated worker and metadata are a few additional KB. No third-party runtime bundle ships.
-- The opening draws the handheld and local images. The module worker starts in Quiet space. The 3D viewer, toys, Blueprint and encrypted file code are imported on demand. A new service worker also fetches the offline set in the background. A warm session uses the verified cache.
+- The build checks three uncompressed budgets. Meshes get 1,850,000 bytes, the offline reader gets 13,000,000 and all remaining assets get 2,150,000. Files outside the reader have a 520,000 byte limit. Generated cache metadata and the worker add a small overhead.
+- The default opening uses local Blender stills and the day projection. The module worker starts in Quiet space. The 3D viewer, toys, Blueprint and encrypted file code are imported on demand. A new service worker also fetches the offline set in the background. A warm session uses the verified cache.
 - Target 60 Hz, or 16.7 ms per frame. The automated smoke guard fails when p95 of 120 camera and resting frames reaches 70 ms on the shared headless Linux runner. This generous regression threshold does not certify 60 fps. Benchmark interaction, device heat, battery and memory on physical phones before making performance claims. The live histogram includes slow tab activity and captures, so it can differ considerably from the isolated sample.
 - Full, Balanced and Calm adapt particle density and shader rate to frame pressure. Lightweight or reduced motion disables optional visual effects. GPU timing and heap size are only shown when available. Frame samples and diagnostic traces are volatile.
 
