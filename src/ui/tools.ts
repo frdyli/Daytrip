@@ -131,7 +131,7 @@ tools.quick=()=>{
 }
 function pause(){
  const {body,close}=panel('Pause review')
- body.append(p('Hide your history, reflections and previews for a while. You can still write and ask for support. You can’t end this early here. Browser data and device time can be changed.'),
+ body.append(p('Hide your logbook, reflections and sample previews for a while. Meal plans and postcards will still be visible. You can still write and ask for support. You can’t end this early here. Browser data and device time can be changed.'),
  ...[1,24,72].map(n=>btn('Pause for '+n+(n===1?' hour':' hours'),async()=>{
   await set('until',Date.now()+n*3600000,'book');close();open('book')
  })))

@@ -186,10 +186,10 @@ function learning(host:HTMLElement){
   const result=train(n)
   grid.replaceChildren(...result.policy.map((a,i)=>{
    const order=result.route.indexOf(i)
-   const k=el('span',result.walls.includes(i)?'wall':order>=0?'path':'',i===0?'P':i===24?'★':result.walls.includes(i)?'':['→','↓','←','↑'][a])
+   const k=el('span',result.walls.includes(i)?'wall':order>=0?'path':'',i===0?'S':i===24?'★':result.walls.includes(i)?'':['→','↓','←','↑'][a])
    k.style.animationDelay=order*.09+'s';return k
   }))
-  run.replaceChildren(mono(n+' EPISODES  /  SEED 781'),h(result.solved?'Arrived in '+(result.route.length-1)+' moves':'Still looking for a route'),p('Random baseline reached the goal in '+result.base+' of 100 trials within 36 moves. The gold path is one greedy rollout after training.'))
+  run.replaceChildren(mono(n+' EPISODES  /  SEED 781'),h(result.solved?'Arrived in '+(result.route.length-1)+' moves':'Still looking for a route'),p('Random baseline reached the goal in '+result.base+' of 100 trials within 36 moves. The shaded path is one greedy rollout after training.'))
  }
  host.append(h('Teach an agent a route'),p('A tiny Q-learning agent starts from scratch on a synthetic map. It gets a reward for reaching the star and a small cost for each move. Your entries never enter training.'),row(btn('Reset policy',()=>learn(0)),btn('Train 360 episodes',()=>learn(360))),div('demoai',grid,run),
  h('Look inside the code'),p('Local BM25 retrieval over the feature list and decision cards. Results are source excerpts. No language model, telemetry or personal notes.'),query,row(btn('Find evidence',search),btn('Run evaluations',()=>{

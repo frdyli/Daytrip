@@ -116,6 +116,7 @@ async function layout(){
   }
   await p.setViewportSize({width:390,height:844})
   await p.keyboard.press('0')
+  await p.locator('.how').waitFor()
   await p.getByRole('button',{name:'Change case'}).tap()
   await p.getByRole('button',{name:'Mist',exact:true}).tap()
   await p.waitForFunction(()=>document.body.dataset.shell==='1')
@@ -129,15 +130,16 @@ async function layout(){
   await p.getByRole('button',{name:'Water',exact:true}).tap()
   await p.getByRole('button',{name:'Had a drink'}).tap()
   await p.getByRole('button',{name:'Save check-in'}).tap()
+  await p.locator('dialog[open]').waitFor({state:'detached'})
   await p.keyboard.press('b')
   await p.getByPlaceholder('Find a note or feeling').fill('drink')
-  await p.getByText('Had a drink',{exact:true}).waitFor()
+  await p.locator('.timeline').getByText('Had a drink',{exact:true}).waitFor()
   console.log('PASS organizer touch controls, case, focus, record, search')
  }catch(e){console.log('FAIL responsive',e.message);errors.push('responsive')}
  finally{await p.close()}
 }
 async function check(width,height){
- const p=await browser.newPage({viewport:{width,height},hasTouch:width<600,reducedMotion:'reduce'})
+ const p=await browser.newPage({viewport:{width,height},hasTouch:width<600,reducedMotion:'reduce',timezoneId:'Asia/Singapore'})
  p.setDefaultTimeout(13000)
  p.on('pageerror',e=>{console.log(e);errors.push(e.message)})
  p.on('request',q=>{if(!/^(http:\/\/127.0.0.1:8040\/|data:|blob:)/.test(q.url()))errors.push('Unexpected request')})
@@ -156,7 +158,8 @@ async function check(width,height){
   await p.mouse.move(width*.14,height*.46);await p.mouse.down();await p.mouse.move(width*.38,height*.38,{steps:10});await p.mouse.up()
   await p.locator('.centrekey').waitFor();await snap('drag')
   await click('Daytrip home')
-  await click('Change theme');await snap('dark');await click('Change theme')
+  if(await p.locator('body').getAttribute('data-light')!=='night')await click('Change theme')
+  await p.locator('body[data-light="night"]').waitFor();await snap('dark');await click('Change theme')
   const key=k=>p.keyboard.press(k)
   const action=t=>p.locator('dialog[open]').last().getByRole('button',{name:t,exact:true}).first().click()
   const leave=async()=>{while(await p.locator('dialog[open]').count())await key('Escape')}

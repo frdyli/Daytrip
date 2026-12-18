@@ -256,7 +256,7 @@ dialog>.rescue button{color:var(--ink)}
 .glowing img{animation:breath 9s ease-in-out infinite;opacity:1;filter:drop-shadow(0 0 22px #fff6)}
 .atmosphere{background:radial-gradient(ellipse at 50% 25%,#4d5069,#242632 68%);opacity:0;transition:opacity .4s}
 .quietstate .atmosphere{opacity:1;z-index:2}
-.quietstate .field{opacity:0}
+.quietstate .field,.quietstate header,.quietstate .how,.quietstate .centrekey{visibility:hidden}
 .quietstate .quietpanel::backdrop{backdrop-filter:none;background:transparent}
 .quietpanel{background:#30313bd9}
 .toast{position:fixed;inset:auto 50% max(76px,env(safe-area-inset-bottom)) auto;translate:50% 0;width:max-content;max-width:min(84vw,390px);background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:18px;box-shadow:var(--lift);font-size:14px;pointer-events:none;z-index:10}
@@ -281,7 +281,7 @@ body>.toast{bottom:max(130px,env(safe-area-inset-bottom))}
 .cd:before{content:'';position:absolute;inset:44%;border-radius:100%;background:#fffde9;box-shadow:0 0 0 2px #867ead,0 0 0 10px #ffffffa8,0 0 0 11px #62649f}
 .miniCD{display:flex;align-items:center;justify-content:center;gap:12px}.miniCD .cd{width:85px;margin:0}.panelbody .sticker,.sticker{position:absolute;translate:-50% -50%;padding:0;min-height:0;font:1em/1 Georgia;color:#982767;background:transparent!important;filter:drop-shadow(1px 1px 1px #44344d5c);-webkit-text-stroke:1px white}
 .panelbody .sticker:hover{translate:-50% -50%!important}.sticker[aria-pressed=true]{outline:1.5px dashed #302653;outline-offset:2px}
-.range{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:bold}.range input{flex:1;padding:0;accent-color:#6547bc;min-width:60px}.stack{display:grid;gap:6px}
+.range{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:bold}.range input{flex:1;padding:0;accent-color:var(--accent);min-width:60px}.stack{display:grid;gap:6px}
 .game,.artboard{position:relative;width:100%;aspect-ratio:1.6;background:var(--soft);border-radius:16px;overflow:hidden;touch-action:none}
 .phonecase{width:min(100%,312px);align-self:center;border-radius:36px;background:linear-gradient(135deg,#fff,#dbb8c6,#f3ecf1);padding:17px;box-shadow:inset 0 0 0 3px #b690a5,0 5px #9a759d}
 .chat{min-height:154px;background:#fff9ff;border:8px solid #a8959f;border-radius:23px;padding:14px;color:#493057}.chat p{padding:7px;margin:6px auto;border-radius:11px;background:#d9eefc}
@@ -294,7 +294,7 @@ body>.toast{bottom:max(130px,env(safe-area-inset-bottom))}
 .game{background:radial-gradient(#fff4c8 1px,transparent 1px) 11px 2px/39px 41px,linear-gradient(#353848,#7d819b);height:260px}
 .game span,.catcher{position:absolute;translate:-50%;width:17%;bottom:2%;text-align:center;font-size:39px;color:#fff885;line-height:1}
 .game span{bottom:auto;text-shadow:0 0 9px yellow}.artboard{aspect-ratio:100/53}.panelbody .swatch{width:38px;min-height:38px;border:2px solid white;padding:0}
-.os{background:#dcdad8;color:#17172f;border-radius:0;border:4px outset #f6f5fa;font:15px/1.4 var(--mono)}.os .cap{background:linear-gradient(90deg,#262591,#8a67ce);color:white;padding:5px 8px;cursor:grab}.os .cap h2{font:700 19px var(--mono)}.os .close,.os .panelbody button{border:3px outset #faf9fe;border-radius:0;background:#e2dfe3;color:#232240}.mine{display:grid;grid-template-columns:repeat(4,52px);justify-content:center}
+.os{background:#dcdad8;color:#17172f;border-radius:0;border:4px outset #f6f5fa;font:15px/1.4 var(--mono)}.os .cap{background:linear-gradient(90deg,#384154,#786d83);color:white;padding:5px 8px;cursor:grab}.os .cap h2{font:700 19px var(--mono)}.os .close,.os .panelbody button{border:3px outset #faf9fe;border-radius:0;background:#e2dfe3;color:#232240}.mine{display:grid;grid-template-columns:repeat(4,52px);justify-content:center}
 .lights,.weather{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;z-index:0;overflow:hidden}.lights{mix-blend-mode:screen}.weather i{position:absolute;top:-6%;width:9px;height:13px;border-radius:70% 20%;background:#ffc8de;animation:fall 7s linear infinite}.weather.rain i{background:#c8edffad;width:2px;height:24px}.weather.snow i,.weather.fireflies i{border-radius:50%;background:#fff;width:6px;height:6px}.weather.fireflies i{animation-direction:reverse;background:#ffe0b0;box-shadow:0 0 10px #e1d8d0}
 @keyframes fall{to{transform:translate(-7vw,115dvh) rotate(180deg)}}.weather.rain i{animation-name:rain}@keyframes rain{to{transform:translate(-7vw,115dvh)}}
 [data-quality=Calm] *{animation:none!important;backdrop-filter:none!important}

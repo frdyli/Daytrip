@@ -1,4 +1,4 @@
-# A pocket world, from button to disk
+# Daytrip, from object to disk
 
 ## System context
 
@@ -24,7 +24,7 @@ flowchart TD
   R --> U
   T --> B[Other tabs receive a revision]
   U --> S[Fixed step world]
-  S --> V[CSS and vector objects]
+  S --> V[Accessible controls and Blender renders]
   S --> L[Aurora worker]
   U --> A[Opt-in Web Audio]
   M --> J[Local learning lab]
@@ -63,9 +63,13 @@ The snapshot materialises the shared state and ten bounded undo frames. Day, log
 
 ## Rendering
 
-The design uses five DOM scenes in a single camera stack. Each viewport has real, focusable targets. SVG character layers, perspective transforms and pre-baked textures supply depth. No full 3D mesh, camera library or physics engine is necessary for this layout. A 60 Hz simulation advances independently of drawing and caps catch-up after sleeping. The clock for study uses a deadline so a backgrounded tab can resume. The flight does not survive a page reload.
+Each of the 15 interactive objects has one stable DOM identity on a wrapping plane. The sixteenth render is a decorative chrome spark. A 60 Hz integrator advances camera position and scale, interpolates display frames and caps catch-up after sleeping. Dragging updates the projection directly. Pinch and wheel zoom use the pointer as their reference. Headings, daily tools and help remain stationary. Distant items work as native buttons in the overview and have equivalent entries in the command palette.
 
-The aurora uses a dedicated module worker with one outstanding frame. It receives surface dimensions, time, amplitude and an optional diagnostic fault. A WGSL pass is preferred, then GLSL ES 3.0 where a context can be opened. A lost device or unsupported surface exposes the CSS bands. The CSS art is always present underneath. Effect resolution starts from device pixel ratio capped at two and is downsampled for the soft light layer. Vector controls stay at native resolution. The quality controller trades particle count and effect rate for responsiveness. Reduced motion, data saving and Lightweight use the still route. A worker crash drill terminates only rendering. Re-entering Aurora after the retry delay can restore it.
+The product geometry, lights and materials live in [the art source](../art/README.md). Offline Cycles renders preserve highlights and transparent edges at a small transfer size. Ordinary browsing needs no mesh loader or WebGL device. The LCD, battery, time, active focus display, hardware keys and case tints are browser layers on the organizer. The countdown uses a deadline so a backgrounded tab can resume. The timer ends on a page reload.
+
+The meal planner uses a local calendar key and stores a list of slot and text pairs per day. Planning and check-in records are independent. A draft from a plan enters the note stream only after the second save. Menu data, the idea jar and case tint are optional extensions to v2, so a pre-existing snapshot or backup is still valid.
+
+The aurora uses a dedicated module worker with one outstanding frame. It receives surface dimensions, time, amplitude and an optional diagnostic fault. A WGSL pass is preferred, then GLSL ES 3.0 where a context can be opened. A lost device or unsupported surface exposes the CSS bands. The CSS art is always present underneath. Effect resolution starts from device pixel ratio capped at two and is downsampled for the soft light layer. Vector controls stay at native resolution. The quality controller trades particle count and effect rate for responsiveness. Reduced motion, data saving and Lightweight use the still route. A worker crash drill terminates only rendering. Re-entering Quiet space after the retry delay can restore it.
 
 ## Architecture that stays out of the journal
 

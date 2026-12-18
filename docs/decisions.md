@@ -1,6 +1,6 @@
 # Accepted decisions
 
-The same records appear as polaroids in Blueprint.
+The same records appear in Blueprint.
 
 ## 1 · Local first
 
@@ -78,7 +78,7 @@ First visit needs connectivity. An interrupted install keeps the previous build.
 
 Many tool entry points drift. Options included separate menus or one registry.
 
-Use typed manifests for palette, shortcuts, scene actions, cartridges and Blueprint.
+Use typed manifests for palette, shortcuts, scene actions, the canvas and Blueprint.
 
 A bad label affects multiple surfaces. Registry tests check uniqueness. TypeScript cannot prove every handler runs.
 
@@ -98,13 +98,13 @@ Rank public decisions with BM25. Return exact decision text and source IDs. Trai
 
 No model downloads, chat agent or personal recommendations. Lexical search misses paraphrases. A toy route cannot predict a person.
 
-## 13 · Procedural art
+## 13 · Blender objects
 
-Dense SVG vegetation repaints slowly. Options included ship every shape or bake scenery.
+Small shiny objects need believable reflections. Options included live meshes or offline Cycles.
 
-Build seeded grass and sky as WebP textures. Keep the character, controls and charm as vectors.
+Render original models in Blender and ship their transparent WebP assets. Keep labels and the working LCD in the browser.
 
-Textures have a resolution ceiling. The build can use original SVG when the encoder is unavailable.
+Views have fixed angles. Changes to geometry require a fresh render. The everyday build needs no Blender installation.
 
 ## 14 · Peer recovery
 

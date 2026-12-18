@@ -119,9 +119,9 @@ function canvasTool(type:'paint'|'tide'|'thread'){
  const {body}=panel({paint:'Doodle card',tide:'Star tide',thread:'Star thread'}[type])
  const canvas=el('canvas','artboard');canvas.width=1000;canvas.height=530;canvas.tabIndex=0;canvas.setAttribute('aria-label','Draw with a pointer or arrows and Space')
  const ctx=canvas.getContext('2d')!
- let x=500,y=260,color=type==='paint'?'#5235af':'#fff9ab',last:number[]|undefined,down=false,count=0
+ let x=500,y=260,color=type==='paint'?'#5a5067':'#f4e3c9',last:number[]|undefined,down=false,count=0
  const bg=ctx.createLinearGradient(0,0,0,530)
- bg.addColorStop(0,type==='paint'?'#fffdf2':'#171950');bg.addColorStop(1,type==='paint'?'#fff2dd':type==='thread'?'#643697':'#078fc3')
+ bg.addColorStop(0,type==='paint'?'#fffdf2':'#293247');bg.addColorStop(1,type==='paint'?'#fff2dd':type==='thread'?'#6a5b77':'#59809c')
  function clear(){ctx.fillStyle=bg;ctx.fillRect(0,0,1000,530);last=undefined;count=0}
  function dot(){
   ctx.lineCap='round';ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=type==='paint'?10:3

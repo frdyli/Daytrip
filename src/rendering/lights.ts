@@ -23,7 +23,7 @@ const shader=`
  let f=sin(uv.x*5.+t)*0.18+cos(uv.x*12.-t)*0.045;
  let d=uv.y-0.51-f;
  let glow=exp(-abs(d)*(6.-clock.y*6.))*(0.72+0.15*cos(uv.x*123.+t)+0.10*sin(uv.x*312.-t));
- let c=mix(vec3f(0.12,0.99,0.9),vec3f(0.92,0.14,0.97),0.5+0.5*sin(uv.x*6.+t));
+ let c=mix(vec3f(0.41,0.62,0.72),vec3f(0.65,0.45,0.56),0.5+0.5*sin(uv.x*6.+t));
  return vec4f(c*glow,glow);
 }`
 async function webgpu(canvas:OffscreenCanvas,gpu:GPU){
@@ -57,7 +57,7 @@ function webgl(canvas:OffscreenCanvas){
   vec2 uv=gl_FragCoord.xy/u.zw;
   float x=uv.x,t=u.x*.24,d=.49-uv.y-.18*sin(x*5.+t)-.045*cos(x*12.-t);
   float glow=exp(-abs(d)*(6.-u.y*6.))*(.72+.15*cos(x*123.+t)+.1*sin(x*312.-t));
-  vec3 c=mix(vec3(.12,.99,.9),vec3(.92,.14,.97),.5+.5*sin(x*6.+t));
+  vec3 c=mix(vec3(.41,.62,.72),vec3(.65,.45,.56),.5+.5*sin(x*6.+t));
   color=vec4(c*glow,glow);
  }`]] as const){
   const sh=gl.createShader(kind)!;gl.shaderSource(sh,src);gl.compileShader(sh)

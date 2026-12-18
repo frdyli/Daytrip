@@ -1,29 +1,28 @@
-# Daytrip · Pocket World
-## Repository audit, before the rebuild
+# Daytrip interaction brief
 
-1. The root static site serves a harbour from a single HTML entry. Keep its Pages URL.
-2. The current 65k-vertex town uses WebGL and a flat fallback. Retire the Blender build.
-3. Six signs open JS dialogs. Replace the map with a meadow, picnic, sky and night journey.
-4. Keep My day, timed focus, local postcards, the letter choices and all six check-ins.
-5. Keep Pip, the original hats, decor and colour choices. Add a handheld as the launcher.
-6. Replace full-state localStorage writes with versioned IndexedDB events and snapshots.
-7. Keep temporary mode, review pauses, privacy controls and sample-only demos.
-8. Replace duplicated commands and inline handlers with one typed registry and explicit listeners.
-9. Keep Web Audio opt-in and move support, grounding and low energy above all scenes.
-10. Replace the branch-specific smoke test and asset copy with strict checks, offline tests and a gated Pages build.
+A personal, open canvas of pocket electronics and keepsakes. You can take care of something in one tap, wander for a while and find your way back from anywhere.
 
-## Design brief
+## Composition
 
-A little world fits in your pocket. On the picnic rug a pearl handheld is already alive. It is a working object, with a D-pad, A/B, a speaker and a shiny star charm. Its screen is a window into the same landscape. Power it up or step directly into any chapter. The route is reversible. No forced intro and no tracking to earn a visit.
+The first view gives the clock the most visual weight. A gingham journal, a flip phone, headphones and a sticker-covered disc surround it. Ten more items sit beyond the opening view. Their annotations move with them. The navigation controls, menu and support buttons stay still. Use the space between items to make dragging feel natural.
 
-| Stage | Story and tools |
+Draw the objects from original Blender geometry. Use the same softbox rig, charcoal print, brushed metal, rose plastic, ivory and powder blue across the collection. Porcelain, dusk and charcoal backgrounds respond to local time or an explicit choice. Use Fraunces for editorial headings, DM Sans for controls and monospace for time and technical data. All important labels have text equivalents.
+
+## Flows
+
+| Intent | Route |
 | --- | --- |
-| Pocket | Pick a cartridge, hear an optional chime, play, change the weather or open the lab. |
-| Meadow | Pip meets the visitor among flowers. The door leads to the picnic. Plan a day or check in from a thought bubble. |
-| Picnic | Objects on cork open the journal, postcard studio, letters, passport, record deck and logbook. |
-| Sky | A balloon follows the focus clock. Pausing or taking a break never costs progress. |
-| Aurora | Follow the ribbons, note sleep, or hold for quiet. Support, grounding and low energy also have persistent buttons. |
+| Make a plan | Clock → My day → Add a stop → Edit to reorder |
+| Keep something to try | Meals → Date → Add a meal idea → Keep in jar |
+| Record a moment | Record → Category → Optional details → Save check-in → Logbook |
+| Get immediate support | Any view → Support, Grounding or Low energy |
+| Find something to do | Explore → Object → Close → Return to the previous view |
+| Listen or create | Cassette → Toggle beats → Play loop, or CD → Decorate → Use as journal cover |
+| Get back | Centre, Daytrip logo, Home key or 0 |
+| Choose what to keep | Menu → Settings → Save on this device or Backup & restore |
 
-Use clear blue air, cream highlights, moss and lime hills, gingham, cherry plastic and luminous violet. Fraunces display, DM Sans controls and monospace captions. Let the objects explain themselves through motion, keyboard focus and sound that starts only by request. The still view has the same controls.
+## Constraints
 
-A strict TypeScript core projects events into the existing data shapes. The PWA keeps code offline. Personal data stays in memory until the user explicitly opts in or has already saved in v1. Code and decision records feed a separate live engineering view. It can answer questions about the application and run learning experiments on a toy world. It cannot read notes, diagnose people or optimise their habits.
+Support is available without a profile, a completed plan, a note or sound. Check-ins use plain language. A menu idea never silently becomes an eating record. Play and collectibles do not depend on food, body measurements, exercise or repeated visits. The learning lab is isolated from personal records. Review pauses affect history and fictional previews, while meal plans and postcards remain available.
+
+All destinations are searchable and keyboard accessible. Reduced motion and Lightweight skip camera flights. Larger screens bring the chosen object beside its tool panel. Small screens give the tool the available width. The organizer’s digital readout and buttons remain live above its pre-rendered surface.

@@ -72,13 +72,13 @@ const items=[
  item('focus','headphones','Focus',.269,-.252,.9,.247,-.351),
  item('phone','phone','Check in',-.26,.23,.85,-.248,.291),
  item('disc','disc','Mixtape',.272,.227,.786,.249,.293),
- item('meals','calendar','Meal planner',-.773,-.229,1.05,-.78,-.215),
- item('mail','letter','Letters',-.781,.219,1.04),
+ item('meals','calendar','Meal planner',-.773,-.292,1.05,-.78,-.215),
+ item('mail','letter','Letters',-.781,.282,1.04,-.781,.219),
  item('passport','camera','Passport',-.394,.758,1.02),
  item('paint','pencils','Doodle',0,.765,.99),
  item('blueprint','laptop','Blueprint',.391,.753,1.055),
- item('arcade','game','Star ferry',.765,.232,1.01),
- item('radio','stereo','Radio',.77,-.245,1.1),
+ item('arcade','game','Star ferry',.765,.28,1.01,.765,.232),
+ item('radio','stereo','Radio',.77,-.29,1.1,.77,-.245),
  item('tape','tape','Loop studio',.399,-.751,.998),
  item('quiet','moon','Quiet space',0,-.759,.94),
  item('quest','charm','Side quests',-.393,-.753,.91)
@@ -191,7 +191,7 @@ function draw(v:View){
  }
  world.scene=features.find(f=>f.id===closest)?.anchor??scenes[0]
  for(const n of sparkles){
-  n.star.hidden=portrait||overview
+  n.star.hidden=portrait||overview||(!moved&&Math.abs(n.x)>.5)
   if(n.star.hidden)continue
   const dx=wrap(n.x-v.x),dy=wrap(n.y-v.y)
   n.star.style.transform='translate3d('+(W*.5+dx*spanX*v.z-24)+'px,'+(cy-shift+dy*spanY*v.z-24)+'px,0) scale('+(v.z*n.size/48)+')'
@@ -223,7 +223,7 @@ function loop(t:number){
   quality.add(dt);fx(t,db.data.weather??'clear')
   draw(world.advance(dt))
   if(t-clockCheck>=330){
-   display.style.setProperty('--progress',String(ui.height*100)+'%')
+   if(ui.inFocus)display.style.setProperty('--progress',String(ui.height*100)+'%')
    clockCheck=t;showTime()
    if(lighting()!==light)ui.refresh()
    if(world.quiet)fxSurface.style.setProperty('--wave',String(still()?0:.5+Math.cos(world.time*.72)*.5))
