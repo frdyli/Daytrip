@@ -71,7 +71,7 @@ async function verify(){
   console.log('PASS offline reload');await p.locator('dialog[open]').last().getByText('Pause review').click()
   await p.getByText('Pause for 1 hour',{exact:true}).click();await p.getByText(/Review is paused until/).waitFor()
   await p.keyboard.press('Escape');await p.keyboard.press('Control+k')
-  await p.locator('dialog[open]').last().getByText('Settings',{exact:true}).click()
+  await p.locator('dialog[open]').last().getByRole('button',{name:'Settings',exact:true}).click()
   await p.getByRole('button',{name:'Erase everything'}).click();await p.getByRole('button',{name:'Erase all data'}).click()
   await p.waitForFunction(()=>!document.querySelector('dialog[open]'))
   await p.reload();await p.locator('main[data-ready]').waitFor();await p.keyboard.press('b');await p.getByText(/Your next check-in/).waitFor()

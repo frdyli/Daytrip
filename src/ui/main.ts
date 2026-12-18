@@ -4,7 +4,7 @@ import {observe,rollover} from './tools.ts'
 import {features,scenes,type Scene} from '../domain/registry.ts'
 import {sound,tone,waves} from '../audio/sound.ts'
 import {el,div,pic,btn,mono,say} from './kit.ts'
-import {db,world,quality,ui,still,pref,open,rescue,menu,tools} from './shell.ts'
+import {db,world,quality,ui,still,pref,open,rescue,menu,tools,restored} from './shell.ts'
 let combo=''
 const toys=['arcade','quest','paint','thread','disc','chord','tide','pet','tv','phone','sudo','gravity off','gravity on','xyzzy']
 async function souvenir(id:string){const game=await import('./play.ts');await game.find(id)}
@@ -197,7 +197,7 @@ window.addEventListener('keydown',e=>{
 db.onChange=ui.refresh;pref.onchange=ui.refresh
 ui.refresh();ui.go(0);requestAnimationFrame(loop)
 setInterval(()=>{if(clock!==lighting())ui.refresh()},30000)
-await db.init()
+await restored;ui.refresh()
 observe();main.dataset.ready='true';rollover().catch(()=>say('Please reopen My day'))
 if(db.error)say(db.error)
 if('serviceWorker' in navigator)navigator.serviceWorker.register(workerURL('cache')).catch(()=>say('Offline mode unavailable'))
