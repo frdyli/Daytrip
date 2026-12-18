@@ -33,7 +33,7 @@ async function check(browser,width,height,light){
     await screen('orbit')
     console.log('3D status',await page.evaluate(()=>[dynamic(),current.a,current.p]))
 
-    await click('Recenter town');await page.waitForTimeout(550)
+    await click('Recenter town (0)');await page.waitForTimeout(550)
     await page.emulateMedia({reducedMotion:'reduce'})
     await page.waitForFunction(()=>!dynamic())
    }
@@ -46,7 +46,7 @@ async function check(browser,width,height,light){
    if(place==='Library'){await click('Focus timer');await click('Start');await click('Pause')}
    if(place==='Post Office'){await click('Make a postcard');await page.locator('#note').fill('Archive test');await click('Add to passport');await page.getByText('Archive test').waitFor()}
    if(place==='Record Shop'){await click('Play radio');await page.getByRole('dialog').getByText('Pause ocean sounds').waitFor()}
-   await done();await page.waitForTimeout(light?30:520)
+   await done();await page.waitForTimeout(65)
   }
   await click('Get support');await click('I’m feeling an urge');await done()
   await page.keyboard.press('Control+k');await page.fill('#ask','Journal');await page.keyboard.press('Enter')
