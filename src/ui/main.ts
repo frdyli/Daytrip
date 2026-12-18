@@ -1,3 +1,4 @@
+import {observe,rollover} from './tools.ts'
 import {features,scenes,type Scene} from '../domain/registry.ts'
 import {sound,tone,waves} from '../audio/sound.ts'
 import {el,div,pic,btn,mono,say} from './kit.ts'
@@ -38,7 +39,7 @@ function screen(){
  const name=cartridge?picks()[cartridge-1].label:'Meadow'
  const label=ready?'Power on':booting?'Starting…':cartridge?'Open '+name:'Enter world'
  for(const b of [call,lcd])b.setAttribute('aria-label',label)
- call.replaceChildren(el('span','powericon',ready?'⏻':'→'),label)
+ call.replaceChildren(el('span','powericon',ready?'':'→'),label)
  lcd.className='lcd '+powerState
  if(booting)lcd.replaceChildren(mono('DAYTRIP'),div('meter'))
  else if(ready)lcd.replaceChildren(div('tinyfield',pip(),stars(3)),el('strong','pixel','PRESS START'))
@@ -77,7 +78,7 @@ ui.go=i=>{
  world.go(i,still());main.classList.remove('quiet')
  const idx=world.target
  pages.forEach((n,j)=>{n.inert=j!==idx})
- chapter.textContent='0'+(idx+1)+'  /  '+world.scene.toUpperCase()
+ chapter.textContent='0'+(idx+1)+'  /  '+world.scene.toUpperCase();main.dataset.scene=world.scene
  dots.forEach((n,j)=>n.setAttribute('aria-current',String(j===idx)));prev.disabled=idx===0
  paint(world.pos);tone(335,.14);document.title='Daytrip · '+world.scene
 }
@@ -96,7 +97,7 @@ function lighting(){
  return s.light&&s.light!=='clock'?s.light:s.dark?'night':s.sunset?'sunset':h>=20||h<6?'night':h>=17?'sunset':'day'
 }
 ui.refresh=()=>{
- clock=lighting();main.dataset.light=clock;main.dataset.place=String(db.data.place)
+ clock=lighting();main.dataset.light=clock;document.body.dataset.light=clock;main.dataset.decor=String(db.data.decor??0);main.dataset.place=String(db.data.place)
  document.body.classList.toggle('lite',still())
  document.querySelectorAll<HTMLImageElement>('main .pip').forEach(n=>n.src='./pip'+db.data.hat+'.svg')
  music.textContent=sound.on?'♫  On':'♫  Off';music.setAttribute('aria-pressed',String(sound.on))
@@ -166,5 +167,6 @@ db.onChange=ui.refresh;pref.onchange=ui.refresh
 ui.refresh();ui.go(0);requestAnimationFrame(loop)
 setInterval(()=>{if(clock!==lighting())ui.refresh()},30000)
 await db.init()
+observe();rollover().catch(()=>say('Please reopen My day'))
 if(db.error)say(db.error)
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>say('Offline mode unavailable'))

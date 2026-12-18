@@ -132,3 +132,31 @@ input,textarea,select{width:100%;border-radius:14px;padding:10px 12px;border:1px
 @media(max-height:500px) and (orientation:landscape){.logo{font-size:24px}.logo img{width:30px}.power{min-height:42px;font-size:14px}.eyebrow{display:none}.device{width:41dvh}.rescue i{display:none}}
 .lite *{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.powericon:empty{width:20px;height:20px;display:block;position:relative;border:2.6px solid;border-top-color:transparent;border-radius:50%}.powericon:empty:after{position:absolute;content:'';width:3px;height:11px;top:-5px;left:calc(50% - 1.5px);background:currentColor;border-radius:2px}
+.sceneTitle,.flight>h2,.time{color:#173358;text-shadow:0 2px 12px #e4faffaa}.sceneTitle{background:#fffbeddd;border-radius:20px;padding:.07em .24em;font-size:min(6.6vw,11dvh);rotate:-3deg}
+[data-light=night] .flight>h2,[data-light=night] .time{color:white;text-shadow:0 4px 12px #07204c}
+[data-scene=Picnic] .logo,[data-scene=Sky] .logo,[data-scene=Meadow] .logo{background:#132c29d9;padding:4px 13px 4px 5px;border-radius:32px}
+[data-decor="1"] .rug{background-color:#dfd2fe}[data-decor="2"] .rug{background-color:#d7ffd1;filter:hue-rotate(-85deg)}
+.panelbody .primary,.chip[aria-pressed=true],.panelbody button[aria-pressed=true]{background:#363267;color:white}
+.panelbody button{font-size:15px}
+.panelbody p,.paper,.link,.stop{overflow-wrap:anywhere;white-space:pre-wrap}
+.panelbody{scrollbar-color:#b5accb transparent;scrollbar-width:thin}
+.panelbody .link{background:none;text-align:left;font-size:16px;font-weight:400}
+.chip{text-transform:capitalize}.panelbody .chip{padding:7px 13px}
+fieldset{margin:0;padding:0;border:0}legend{padding:0 0 8px;font-weight:bold}
+.keymap,.tilegrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.keymap kbd{font-weight:700}
+.panelbody .tile{background:#ffded6;border-radius:16px;display:grid;place-items:center;gap:3px}.tile i{font:36px Georgia}.tile:nth-child(2n){background:#dcf1e3}.tile:nth-child(3n){background:#e8e0ff}
+.breathe{width:92px;margin:20px auto;animation:breath 9s ease-in-out infinite}@keyframes breath{50%{scale:1.32}}
+.paper,.sample,.itinerary{padding:15px;border-radius:15px;background:#f2ecde;display:grid;gap:9px}.sample{text-align:center}.sample canvas{width:100%}.barcode{background:repeating-linear-gradient(90deg,#182742 0 3px,#fff 3px 6px,#182742 6px 8px,#fff 8px 13px);width:190px;height:58px;margin:auto}
+.stop{display:grid;grid-template-columns:44px 1fr 44px;align-items:center}.stop button{padding:5px}.panelbody .tick{background:#fff;font-size:20px}.stop+.stop{border-top:1px dashed #9e997f;padding-top:8px}
+.cardview{position:relative;background:url(field.svg) center/cover;height:175px;overflow:hidden;display:grid;place-items:center;border:6px solid white;border-radius:12px;box-shadow:0 4px 12px #26203c24}
+.view1{background-image:url(sky.svg)}.view2{background:linear-gradient(175deg,#0a1341,#a55bb8)}.cardview b,.cardview .mono{position:absolute;top:10px;right:10px;background:white;border-radius:12px;padding:7px 12px;font-size:12px}.cardview .mono{top:auto;bottom:9px;right:auto;left:10px}.cardview .pip{width:115px;align-self:end}.cardview .art{height:100%;width:100%;object-fit:contain;position:absolute}
+.decor0{border-color:#ffb662}.decor1{border-color:#b1a3ff}.decor2{border-color:#9ec0a1}
+.clock{font:400 56px/1.2 var(--mono);text-align:center}.vinyl{height:180px;aspect-ratio:1;margin:auto;background:repeating-radial-gradient(#25213f 0 2px,#3c3657 2px 3px);border-radius:50%;display:grid;place-items:center}.vinyl:after{content:'✿';background:#ffb6be;width:67px;height:67px;border-radius:50%;text-align:center;font-size:44px}
+[data-light=night] dialog:not(.os){--paper:#262643;--ink:#fffdea}.lowpanel{background:#232741;color:#fff}
+dialog .rescue{background:#20213f}
+[data-light=night] dialog :is(input,textarea,select,.paper,.sample,.itinerary,.cardview,.panelbody button:not(.primary):not([aria-pressed=true])){color:#242641}
+[data-light=night] dialog .primary,[data-light=night] dialog .chip[aria-pressed=true]{background:#5b45a1}
+[data-light=night] .close{color:#242641}
+@media(max-width:630px){.sceneTitle{font-size:10vw}[data-scene=Pocket] .route{bottom:calc(50dvh + 60px)}.rescue button{font-size:clamp(11px,3vw,14px);padding-inline:1.7vw}.rescue i{font-size:18px}.panelbody{padding:10px 16px 19px}.cap{padding:12px 15px 7px}.cap h2{font-size:1.64rem}}
+@media(max-width:360px){.rescue i{display:none}.logo{font-size:21px}.glass{padding-inline:9px}.blue{min-width:40px}.menub i{display:none}}

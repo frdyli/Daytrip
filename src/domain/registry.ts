@@ -18,5 +18,8 @@ export const features=[
  mod('support','Support','Aurora','h','none','Find words to ask for company.'),
  mod('ground','Grounding','Aurora','g','none','Notice the world around you.'),
  mod('low','Low energy','Aurora','l','none','One small choice. Nothing to fill in.'),
+ mod('help','How to play','Pocket','?','none','Learn gestures and shortcuts.'),
+ mod('scan','Calorie scan · sample','Pocket','','none','Try a fictional label.'),
+ mod('graph','Weight graph · sample','Pocket','','none','See a fictional line with no scale.'),
  mod('settings','Settings','Pocket',',','preferences','Change scenery, privacy and backups.',['local storage','download'])
 ]

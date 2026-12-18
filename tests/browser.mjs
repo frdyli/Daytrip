@@ -17,7 +17,21 @@ async function check(width,height){
   await snap('start')
   await p.locator('.power').click();await p.locator('.power').click();await snap('meadow')
   await click('Open the door');await snap('picnic')
-  await click('Visit Sky');await snap('sky');await click('Visit Aurora');await snap('aurora')
+  await click('Next scene');await snap('sky');await click('Next scene');await snap('aurora')
+  const key=k=>p.keyboard.press(k)
+  const action=t=>p.locator('dialog[open]').last().getByRole('button',{name:t,exact:true}).first().click()
+  const leave=async()=>{while(await p.locator('dialog[open]').count())await key('Escape')}
+  await key('q');await action('Mood');await action('Hopeful');await snap('checkin')
+  await action('Save check-in');await leave();await key('b');await p.getByText('Hopeful',{exact:true}).waitFor();await leave()
+  await key('d');await action('Add a stop');await action('Read a chapter');await action('Save stop')
+  await p.getByRole('button',{name:'Read a chapter',exact:true}).waitFor();await snap('route');await leave()
+  await key('p');await action('Wildflower');await action('Postcard');await action('Small joy');await action('Add to passport')
+  await p.getByText('Small joy',{exact:true}).last().waitFor();await leave()
+  await key('f');await action('Start');await action('Pause');await action('End session')
+  await key('Control+k');await action('Settings');await action('Save on this device')
+  await p.getByText('Switch to temporary mode').waitFor();await p.reload();await p.locator('.power').waitFor()
+  await key('b');await p.getByText('Hopeful',{exact:true}).waitFor()
+  await action('Support');await action('Grounding');await action('Low energy');await leave()
   console.log('PASS',width)
  }catch(e){console.log(e.message);errors.push(width+' smoke');await snap('error')}
  finally{await p.close()}
