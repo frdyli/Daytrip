@@ -73,13 +73,12 @@ tools.journal=()=>{
   busy=saveButton.disabled=true
   try{
    const t=current?.t??dateStamp()
-   const entry:Entry={...current,t,type:'Journal',key:dateKey,note:value,mood:[],urges:[],tags:[],helped:[],page:structuredClone(page)}
+   const entry:Entry={mood:[],urges:[],tags:[],helped:[],...current,t,type:'Journal',key:dateKey,note:value,page:structuredClone(page)}
    if(current){
     if(loaded!==db.frame.seq&&!db.data.entries.includes(current))throw Error('This page changed elsewhere. Reopen it before saving.')
     const i=db.data.entries.indexOf(current)
     if(i===-1)throw Error('This page has changed. Please reopen it.')
-    const list=db.data.entries.slice();list[i]=entry
-    await db.commit({type:'set',key:'entries',value:list},'journal')
+    await db.commit({type:'editPage',index:i,entry},'journal')
    }else await db.commit({type:'note',entry},'journal')
    dirty=false;drafts.delete(dateKey);reload()
    if(readingPaused()){load(0);draw();say('Page saved. Review is paused.');return true}

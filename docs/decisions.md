@@ -100,11 +100,11 @@ No model downloads, chat agent or personal recommendations. Lexical search misse
 
 ## 13 · Blender objects
 
-Small shiny objects need believable reflections. Options included live meshes or offline Cycles.
+Small shiny objects need believable reflections. Options included live meshes, offline Cycles or a hybrid renderer.
 
-Render original models in Blender and ship their transparent WebP assets. Keep labels and the working LCD in the browser.
+Use transparent Cycles images on the desk. Open an indexed WebGL2 model with a working screen, separate buttons and hinged parts when selected.
 
-Views have fixed angles. Changes to geometry require a fresh render. The everyday build needs no Blender installation.
+The viewer needs WebGL2 and gzip decompression. Images and ordinary controls work without them. Geometry edits need a fresh export.
 
 ## 14 · Peer recovery
 

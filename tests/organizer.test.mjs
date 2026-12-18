@@ -57,3 +57,24 @@ test('each renderable has valid indexed geometry and all phone keys have separat
   if(['phone','journal'].includes(h.name))assert.ok(parts.has(1))
  }
 })
+
+test('editing one journal page retains its neighbours and supports undo and redo',()=>{
+ let state=freshFrame('2026-12-18')
+ const act=op=>state=project(state,{op,version:2,source:'journal',at:5,seq:state.seq+1})
+ const entry={type:'Journal',tags:[],mood:[],urges:[],helped:[],note:'First',t:1,page:{stamps:[]}}
+ act({type:'note',entry})
+ act({type:'note',entry:{...entry,note:'Second',t:2}})
+ const second=state.data.entries[0]
+ const op={type:'editPage',entry:{...entry,note:'Revised'},index:1}
+ act(op)
+ assert.equal(state.data.entries[0],second)
+ assert.equal(state.data.entries[1].note,'Revised')
+ assert.equal(state.past.at(-1).type,'editPage')
+ act({type:'undo'})
+ assert.equal(state.data.entries[1].note,'First')
+ act({type:'redo'})
+ assert.equal(state.data.entries[1].note,'Revised')
+ assert.throws(()=>act({...op,index:0}))
+ assert.throws(()=>act({...op,index:4}))
+})
+

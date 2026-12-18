@@ -56,6 +56,7 @@ export type Change=
  |{type:'start';value:Data}
  |{type:'set';key:Field;value:Data[Field]}
  |{type:'note';entry:Entry}
+ |{type:'editPage';index:number;entry:Entry}
  |{type:'post';card:Card}
  |{type:'stop';stop:Stop}
  |{type:'find';id:string}
@@ -70,6 +71,13 @@ function apply(s:Data,c:Change):Data{
   case 'start':return validate(c.value)
   case 'set':if(!fields.includes(c.key))throw Error('Unknown field')
    return validate({...s,[c.key]:c.value})
+  case 'editPage':{
+   const old=s.entries[c.index]
+   if(!Number.isInteger(c.index)||!old||old.type!=='Journal'||c.entry.type!=='Journal'||old.t!==c.entry.t)throw Error('Journal page has changed')
+   const entries=s.entries.slice()
+   entries[c.index]=c.entry
+   return validate({...s,entries})
+  }
   case 'note':return validate({...s,entries:[c.entry,...s.entries]})
   case 'post':return validate({...s,cards:[c.card,...s.cards],stops:s.stops.map(r=>r[2]==='post'?[r[0],r[1],r[2],true]:r)})
   case 'stop':return validate({...s,stops:[...s.stops,c.stop]})
@@ -87,6 +95,7 @@ function apply(s:Data,c:Change):Data{
  }
 }
 function inverse(s:Data,c:Change):Change{
+ if(c.type==='editPage')return {type:'editPage',index:c.index,entry:s.entries[c.index]}
  if(c.type==='set'&&s[c.key]!==undefined)return {type:'set',key:c.key,value:s[c.key]}
  return {type:'start',value:s}
 }

@@ -24,7 +24,7 @@ flowchart TD
   R --> U
   T --> B[Other tabs receive a revision]
   U --> S[Fixed step world]
-  S --> V[Accessible controls and Blender renders]
+  S --> V[Controls, Blender renders and 3D viewer]
   S --> L[Aurora worker]
   U --> A[Opt-in Web Audio]
   M --> J[Local learning lab]
@@ -66,6 +66,10 @@ The snapshot materialises the shared state and ten bounded undo frames. Day, log
 Each of the 15 interactive objects has one stable DOM identity on a wrapping plane. The sixteenth render is a decorative chrome spark. A 60 Hz integrator advances camera position and scale, interpolates display frames and caps catch-up after sleeping. Dragging updates the projection directly. Pinch and wheel zoom use the pointer as their reference. Headings, daily tools and help remain stationary. Distant items work as native buttons in the overview and have equivalent entries in the command palette.
 
 The product geometry, lights and materials live in [the art source](../art/README.md). Offline Cycles renders preserve highlights and transparent edges at a small transfer size. Ordinary browsing needs no mesh loader or WebGL device. The LCD, battery, time, active focus display, hardware keys and case tints are browser layers on the organizer. The countdown uses a deadline so a backgrounded tab can resume. The timer ends on a page reload.
+
+Opening a tool imports a small WebGL2 viewer. The original Blender builders also emit quantized, indexed meshes with material and joint indices. One shader handles the closed and open states, the moving cover, the pressed keys and the optional ribbon. A second projection of each key into DOM coordinates keeps the click targets aligned with the device as it turns. Pointer, keyboard and text controls share the same actions. Each active model uses a single draw call per update. Closing releases its GPU resources. A still image and ordinary controls cover unsupported devices.
+
+The selected local date belongs to the session. The current day's route keeps the original stops field. On rollover the reducer archives that list under its previous date and reads any plan already made for the new date. Calendar and Journal share the date selector. Calendar uses the stored day key for an entry when available. Journal writes a note with optional media and sticker positions. A review pause excludes past notes and their markers. Drafts stay in memory until saved or discarded. Pantry ranks a fixed recipe set by ingredient matches and reports missing ingredients. Assistant reads tasks and pantry contents. Neither depends on the learning lab or a cloud service.
 
 The meal planner uses a local calendar key and stores a list of slot and text pairs per day. Planning and check-in records are independent. A draft from a plan enters the note stream only after the second save. Menu data, the idea jar and case tint are optional extensions to v2, so a pre-existing snapshot or backup is still valid.
 

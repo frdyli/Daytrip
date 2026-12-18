@@ -147,7 +147,9 @@ function reflect(){
 function removeItem(kind:'entries'|'cards',idx:number,seq:number,after:Click){
  const label=kind==='entries'?'note':'postcard'
  ask('Delete this '+label+'?','This also clears undo history. You can’t undo deletion.','Delete '+label,async()=>{
-  await db.replace({...db.data,[kind]:db.data[kind].filter((_,j)=>idx!==j)},db.saved,seq);after()
+  await db.replace({...db.data,[kind]:db.data[kind].filter((_,j)=>idx!==j)},db.saved,seq)
+  if(kind==='entries'){ui.eraseDrafts();document.querySelectorAll<HTMLDialogElement>('dialog.diary').forEach(d=>d.close())}
+  after()
  })
 }
 tools.book=()=>{
@@ -169,7 +171,7 @@ tools.book=()=>{
   for(const {e,i} of list.slice(count,count+15)){
    count++
    const tags=[...new Set([...e.tags,...e.mood,...e.urges])]
-   timeline.append(div('paper',mono(new Date(e.t).toLocaleString()),h(e.type),p(tags.join(' · ')),p(e.note),p(e.helped.length?'Helped · '+e.helped.join(', '):''),...(e.page?[btn('Open page',()=>{ui.pageAt(e.t);open('journal')})]:[]),btn('Delete note',()=>removeItem('entries',i,seq,()=>{close();open('book')}))))
+   timeline.append(div('paper',mono(new Date(e.t).toLocaleString()),h(e.type),p(tags.join(' · ')),p(e.note),p(e.helped.length?'Helped · '+e.helped.join(', '):''),...(e.type==='Journal'?[btn('Open page',()=>{ui.pageAt(e.t);open('journal')})]:[]),btn('Delete note',()=>removeItem('entries',i,seq,()=>{close();open('book')}))))
   }
   if(!list.length)timeline.append(p('No matching notes.'))
   more.hidden=count>=list.length

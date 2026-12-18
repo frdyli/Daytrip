@@ -130,7 +130,8 @@ export function mountViewer(host:HTMLElement,name:string,owner:HTMLDialogElement
   for(const key of hit)key.hidden=true
  }
  canvas.addEventListener('webglcontextlost',flat)
- void renderer(canvas,name).then(r=>{
+ if(db.data.lite)flat()
+ else void renderer(canvas,name).then(r=>{
   if(!r||dead){r?.dispose();flat();return}
   rig=r;paint();host.dataset.mode='3d';fallback.hidden=true
   if(clock)clockId=window.setInterval(paint,1000)

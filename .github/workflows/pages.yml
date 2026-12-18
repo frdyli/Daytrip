@@ -44,8 +44,10 @@ jobs:
         run: |
           for attempt in {1..12}; do
             if curl -fsSL --max-time 15 "${PAGE_URL}?rev=${GITHUB_SHA}" -o /tmp/daytrip.html && cmp -s dist/index.html /tmp/daytrip.html &&
-               curl -fsSL --max-time 15 "${PAGE_URL}preload.json?rev=${GITHUB_SHA}" -o /tmp/daytrip.json && cmp -s dist/preload.json /tmp/daytrip.json; then
-              echo "Live HTML and asset manifest match this release."
+               curl -fsSL --max-time 15 "${PAGE_URL}preload.json?rev=${GITHUB_SHA}" -o /tmp/daytrip.json && cmp -s dist/preload.json /tmp/daytrip.json &&
+               curl -fsSL --max-time 15 "${PAGE_URL}shapes/phone.mesh?rev=${GITHUB_SHA}" -o /tmp/phone.mesh && cmp -s dist/shapes/phone.mesh /tmp/phone.mesh &&
+               curl -fsSL --max-time 15 "${PAGE_URL}shapes/journal.mesh?rev=${GITHUB_SHA}" -o /tmp/journal.mesh && cmp -s dist/shapes/journal.mesh /tmp/journal.mesh; then
+              echo "Live HTML, asset manifest, phone and journal meshes match this release."
               exit 0
             fi
             sleep 5

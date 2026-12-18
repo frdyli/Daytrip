@@ -12,6 +12,12 @@ Draw the objects from original Blender geometry. Use the same softbox rig, charc
 
 | Intent | Route |
 | --- | --- |
+| Pick a day | Date → Month → Select a day → Day details |
+| Write or decorate | Journal → Open journal → Paper → Stickers, Photo or Voice → Save page |
+| Speak | Flip open → Centre key → Centre key again → Preview → Keep voice note |
+| Find a next step | Assistant → Open next, Focus or Add to plan |
+| Cook from the pantry | Meals → Pantry → Save & find ideas → Plan this → Save idea |
+| Visit a friend | Companion → Choose a pet → Name → Play together → Keep companion |
 | Make a plan | Clock → My day → Add a stop → Edit to reorder |
 | Keep something to try | Meals → Date → Add a meal idea → Keep in jar |
 | Record a moment | Record → Category → Optional details → Save check-in → Logbook |
@@ -25,4 +31,4 @@ Draw the objects from original Blender geometry. Use the same softbox rig, charc
 
 Support is available without a profile, a completed plan, a note or sound. Check-ins use plain language. A menu idea never silently becomes an eating record. Play and collectibles do not depend on food, body measurements, exercise or repeated visits. The learning lab is isolated from personal records. Review pauses affect history and fictional previews, while meal plans and postcards remain available.
 
-All destinations are searchable and keyboard accessible. Reduced motion and Lightweight skip camera flights. Larger screens bring the chosen object beside its tool panel. Small screens give the tool the available width. The organizer’s digital readout and buttons remain live above its pre-rendered surface.
+All destinations are searchable and keyboard accessible. Reduced motion and Lightweight skip camera flights. A selected object becomes a rotatable Blender mesh beside its controls or above them on a phone. Calendar and the open journal use the full reading area. The cover opens onto editable paper and the lower page number accepts a sideways swipe. The organizer’s digital readout and buttons remain live above its pre-rendered surface.
