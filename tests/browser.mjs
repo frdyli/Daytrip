@@ -39,6 +39,14 @@ async function check(width,height){
   await launch('Doodle card');await p.locator('canvas.artboard').click();await action('Keep in Passport');await leave()
   await key('Control+k');await p.getByPlaceholder('Search tools and places…').fill('sudo');await key('Enter')
   await p.getByText('FLOWER.EXE').waitFor();await snap('os');await leave()
+  await click('Blueprint');await p.getByText('IMPLEMENTED',{exact:true}).first().waitFor()
+  await snap('blueprint');await action('Storage');await action('Sync');await action('Scale');await snap('scale')
+  await action('Learning lab');await action('Train 360 episodes');await action('Run evaluations')
+  await p.getByText('Arrived in 8 moves').waitFor();await snap('learn')
+  await action('Chaos');await action('Tab race');await p.getByText(/1 of 2 writers/).waitFor()
+  await action('Quota exceeded');await p.getByText(/Rollback verified/).waitFor()
+  await action('Corrupt event');await p.getByText(/Replay rejected/).waitFor()
+  await action('Console');await snap('console');await leave()
   console.log('PASS',width)
  }catch(e){console.log(e.message);errors.push(width+' smoke');await snap('error')}
  finally{await p.close()}

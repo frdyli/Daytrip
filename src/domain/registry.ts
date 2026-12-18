@@ -31,5 +31,7 @@ export const features=[
  mod('help','How to play','Pocket','?','none','Learn gestures and shortcuts.'),
  mod('scan','Calorie scan · sample','Pocket','','none','Try a fictional label.'),
  mod('graph','Weight graph · sample','Pocket','','none','See a fictional line with no scale.'),
+ mod('blueprint','Blueprint','Pocket','x','none','Explore architecture, event traces, capacity and failure drills.'),
+ mod('learn','Learning lab','Pocket','','none','Search decisions and train a toy route agent. AI experiments and evaluations.'),
  mod('settings','Settings','Pocket',',','preferences','Change scenery, privacy and backups.',['local storage','download'])
 ]

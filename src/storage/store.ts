@@ -6,8 +6,8 @@ export type Receipt={seq:number;at:number;source:string;type:string}
 function receipt(r:RecordV2):Receipt{return {seq:r.seq,at:r.at,source:r.source,type:r.op.type}}
 const request=<T>(q:IDBRequest<T>)=>new Promise<T>((ok,no)=>{q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})
 function completed(tx:IDBTransaction){return new Promise<void>((ok,no)=>{tx.oncomplete=()=>ok();tx.onabort=()=>no(tx.error||Error('Cancelled write'))})}
-function openDB(){
- const req=indexedDB.open('daytrip-pocket-v2',1)
+function openDB(name:string){
+ const req=indexedDB.open(name,1)
  req.onupgradeneeded=()=>{req.result.createObjectStore('events',{keyPath:'seq'});req.result.createObjectStore('state')}
  return request(req)
 }
@@ -24,12 +24,16 @@ export class Store{
  error=''
  trace:string[]=[]
  private db?:IDBDatabase
+ private sandbox:string
+ quotaFault=false
+ constructor(sandbox=''){this.sandbox=sandbox}
+ get name(){return 'daytrip-pocket-v2'+(this.sandbox?':experiment:'+this.sandbox:'')}
  private temp:RecordV2[]=[]
  private tail:Promise<unknown>=Promise.resolve()
  get data(){return this.frame.data}
  get saved(){return !!this.generation}
  private async connect(){
-  this.db??=await openDB()
+  this.db??=await openDB(this.name)
   return this.db
  }
  private async transaction<T>(mode:IDBTransactionMode,fn:(events:IDBObjectStore,state:IDBObjectStore)=>Promise<T>){
@@ -49,13 +53,13 @@ export class Store{
  async init(){
   try{
    await this.refresh()
-   const raw=localStorage.getItem(legacyKey)
+   const raw=!this.sandbox&&localStorage.getItem(legacyKey)
    if(!this.saved&&raw){
     const original=migrate(JSON.parse(raw),day())
     if(original.remember)await this.enable(original)
    }
    if(typeof BroadcastChannel!=='undefined'){
-    this.channel=new BroadcastChannel('daytrip:pocket:heads')
+    this.channel=new BroadcastChannel(this.name+':heads')
     this.channel.onmessage=()=>{if(this.saved)this.queue(()=>this.refresh()).catch(()=>{this.error='Could not refresh saves';this.onChange()})}
    }
   }catch{this.error='Local saves could not be opened. Existing data was left in place. This session is temporary.'}
@@ -94,9 +98,9 @@ export class Store{
     if(input){await this.refresh();return}
     throw Error('A save exists in another tab. Export this temporary session and reload.')
    }
-   this.frame=frame;this.generation=id;this.history=[receipt(rec)];this.temp=[]
+   this.frame=frame;this.generation=id;this.history=[receipt(rec)];this.temp=[];this.trace=[]
    // Only retire v1 after the IDB transaction has committed.
-   if(input)try{localStorage.removeItem(legacyKey)}catch{this.error='The original save may still exist.'}
+   if(input)if(!this.sandbox)try{localStorage.removeItem(legacyKey)}catch{this.error='The original save may still exist.'}
    this.changed()
   }))
  }
@@ -124,6 +128,7 @@ export class Store{
      const prev=meta.seq===this.frame.seq?this.frame:await this.load(e,s,meta)
      const next=run(prev)
      e.add(next.rec);s.put({...meta,seq:next.frame.seq},'head')
+     if(this.sandbox&&this.quotaFault)throw new DOMException('Injected before commit','QuotaExceededError')
      if(next.frame.seq%cadence===0)s.put(next.frame,'snapshot')
      return next
     }))
@@ -148,10 +153,10 @@ export class Store{
      e.clear();s.clear()
      if(keep){e.add(rec);s.put({generation:id,seq:1},'head');s.put(frame,'snapshot')}
     })
-    try{localStorage.removeItem(legacyKey)}catch{this.error='Check browser site storage to finish removing the legacy copy.'}
+    if(!this.sandbox)try{localStorage.removeItem(legacyKey)}catch{this.error='Check browser site storage to finish removing the legacy copy.'}
     this.channel?.postMessage({seq:1})
    }
-   this.frame=frame;this.generation=id;this.temp=keep?[]:[rec];this.history=[receipt(rec)]
+   this.frame=frame;this.generation=id;this.temp=keep?[]:[rec];this.history=[receipt(rec)];this.trace=[]
    this.onChange()
   }))
  }

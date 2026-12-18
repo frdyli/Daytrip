@@ -188,3 +188,30 @@ dialog .rescue{background:#20213f}
 
 body:has(dialog[open]) footer,dialog:has(~dialog[open]){visibility:hidden}body:has(dialog[open]) .glints{display:none}
 dialog>.rescue{backdrop-filter:none}.panelbody .chip{text-transform:none}
+.lights,.weather{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;z-index:0;overflow:hidden}.lights{mix-blend-mode:screen}.weather i{position:absolute;top:-6%;width:9px;height:13px;border-radius:70% 20%;background:#ffc8de;animation:fall 7s linear infinite}.weather.rain i{background:#c8edffad;width:2px;height:24px}.weather.snow i,.weather.fireflies i{border-radius:50%;background:#fff;width:6px;height:6px}.weather.fireflies i{animation-direction:reverse;background:#fffa99;box-shadow:0 0 10px #fff550}
+@keyframes fall{to{transform:translate(-7vw,115dvh) rotate(180deg)}}.weather.rain i{animation-name:rain}@keyframes rain{to{transform:translate(-7vw,115dvh)}}
+[data-quality=Calm] *{animation:none!important;backdrop-filter:none!important}
+.panelbody .sticker[aria-pressed=true]{color:#a32461}.mine button{padding:2px}
+.blueprint{width:min(956px,95vw);height:87dvh;background:#e6e4fa}.blueprint .cap{background:linear-gradient(110deg,#24256d,#6b4dbe 75%,#796dd8);padding:7px 13px}.blueprint .panelbody{padding:0 16px 18px;gap:6px;background-image:linear-gradient(#35298309 1px,transparent 1px),linear-gradient(90deg,#35298309 1px,transparent 1px);background-size:18px 18px}
+.launchers{display:flex;gap:6px;flex-wrap:wrap;padding:9px 0;position:sticky;top:0;z-index:3;background:#e6e4fa}
+.blueprint .panelbody button{font:700 14px DM,system-ui;background:#faf9ff;padding:7px 14px;color:#22233e}
+.blueprint .panelbody button[aria-pressed=true]{color:white;background:#363175;border-style:inset}.lab{display:flex;flex-direction:column;gap:14px;font:16px/1.42 DM,sans-serif}
+.bpmap,.branch,.lane,.demoai{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bpmap{background:linear-gradient(140deg,#221f49,#41358f);border:3px inset #ccc9f4;padding:20px 14px;gap:22px;justify-content:center}
+.blueprint .panelbody .service{position:relative;display:grid;gap:7px;min-height:78px;flex:1;min-width:116px;align-content:center;box-shadow:2px 4px #7970b4;background:linear-gradient(#fff,#d1cef6);padding:8px}
+.service .mono{color:#432e84;font-size:10px}
+.service:not(:last-child):after{content:'→';position:absolute;left:calc(100% + 5px);top:29%;color:#fdf489;font-size:20px}
+.bpdetail{padding:15px;background:#fffefa;border:1px solid #9088bb;box-shadow:2px 3px #b0a9dd;overflow-wrap:anywhere;display:grid;gap:5px}.bpdetail .mono{color:#4b4189}.bpdetail h3{font-size:23px;letter-spacing:-.03em}
+.modules{display:grid;gap:10px}.branch{padding:10px 0;border-top:1px dashed #958abb;gap:6px}.branch>.mono{min-width:74px}
+.blueprint .panelbody .modnode{min-height:38px;background:#e7e7fd}.boats>p{font-size:14px;margin-bottom:5px}.lane{border-bottom:2px dashed #39418b;gap:8px}.lane:empty{display:none}.blueprint .panelbody .boat{display:flex;align-items:center;gap:9px;background:none;border:none}
+.boat i{width:46px;aspect-ratio:1.5;background:linear-gradient(132deg,#7f69dd 48%,#4a369a 48%);clip-path:polygon(0 53%,17% 58%,46% 0,77% 56%,100% 46%,79% 96%,19% 96%);animation:sail 2.3s ease-in-out alternate infinite}
+@keyframes sail{to{translate:10px -3px;rotate:6deg}}
+.pinboard,.metrics,.bars{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}.pinboard{background:radial-gradient(#965031 1px,transparent 1px) 0 0/9px 9px,#ca8a51;padding:20px;border:5px ridge #f7deb6}.blueprint .panelbody .record{padding:18px 13px;background:#fffcef;rotate:-2deg;font-weight:400;text-align:left;box-shadow:3px 5px #58325c4d;border:0}.record:nth-child(even){rotate:3deg}.record h3{margin:7px 0}.record:before{content:'●';position:absolute;left:45%;top:-9px;font-size:22px;color:#bc2d52}.metrics>div,.phase{background:white;border:1px solid #978bca;padding:12px}.setting{display:grid;grid-template-columns:1fr 120px;align-items:center;text-align:right}.setting input{background:transparent}
+.bars{grid-template-columns:repeat(5,1fr);gap:5px}.bar{background:linear-gradient(to top,#b4ddea var(--fill),white var(--fill));padding:58px 5px 8px;text-align:center;border:1px solid #8274b2}
+.phase{display:flex;align-items:center;gap:10px;margin:12px 0;border-left:6px solid #b6a1fa}.phase.active{background:#ffec89;border-left-color:#6751cb;translate:5px}
+.maze{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;background:#302467;padding:5px;min-width:210px;aspect-ratio:1}
+.maze span{display:grid;place-items:center;background:#f6f2ff;color:#332257;font-weight:bold}.maze .wall{background:#6652a4}.maze .path{background:#ffe65b;animation:glow .35s backwards}.demoai .bpdetail{flex:1;min-width:200px}@keyframes glow{from{background:white}}
+@media(max-width:630px){
+ .launchers{gap:4px;position:static}.blueprint .panelbody{padding:0 10px 12px}.blueprint .panelbody button{font-size:13px;padding:6px 9px;min-height:39px}
+ .bpmap{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:10px}.service:after{display:none}.setting{grid-template-columns:1fr 86px}.bpdetail{font-size:15px}.bar .mono{font-size:9px;letter-spacing:0}.maze{margin:auto}.pinboard{grid-template-columns:repeat(2,1fr);padding:10px;gap:7px}.blueprint .panelbody .record{padding:12px 8px}
+}

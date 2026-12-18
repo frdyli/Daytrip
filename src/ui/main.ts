@@ -1,3 +1,4 @@
+import {effects} from '../rendering/fx.ts'
 import {observe,rollover} from './tools.ts'
 import {features,scenes,type Scene} from '../domain/registry.ts'
 import {sound,tone,waves} from '../audio/sound.ts'
@@ -7,6 +8,7 @@ let combo=''
 const toys=['arcade','quest','paint','thread','disc','chord','tide','pet','tv','phone','sudo','gravity off','gravity on','xyzzy']
 async function souvenir(id:string){const game=await import('./play.ts');await game.find(id)}
 for(const name of toys)tools[name]=async()=>{await import('./play.ts');return tools[name]()}
+for(const id of ['learn','blueprint'])tools[id]=async()=>{const lab=await import('./blueprint.ts');lab.blueprint(id==='learn'?'Learning lab':'Atlas')}
 const main=document.querySelector('main')!,stage=div('stage'),settings=el('header')
 const logo=btn('Daytrip home',()=>ui.go(0),'logo',pic('./icon.svg'),'Daytrip')
 const music=btn('Music',()=>{sound.on=!sound.on;if(!sound.on)waves(false);else tone();ui.refresh()},'glass')
@@ -108,9 +110,10 @@ ui.refresh=()=>{
  if(still())world.go(world.target,true)
 }
 ui.flash=()=>{shell.animate(still()?[{opacity:.8},{opacity:1}]:[{rotate:'0deg'},{rotate:'-8deg'},{rotate:'6deg'},{rotate:'0deg'}],{duration:420});void souvenir('Wish').catch(()=>say('Star charm ✦'))}
+const fx=effects(main,aurora,world,quality,still,ui)
 function loop(t:number){
  const dt=t-last;last=t
- quality.add(dt)
+ quality.add(dt);fx(t,db.data.weather??'clear')
  const pos=world.advance(dt)
  if(powerState!==world.power)screen()
  paint(pos)

@@ -27,3 +27,17 @@ test('deterministic transitions and slow frame hysteresis',()=>{
  w.boot(false);w.go(4);for(let i=0;i<100;i++){w.advance(17);q.add(46)}
  assert.equal(w.power,'playing');assert.equal(w.pos,4);assert.equal(q.tier,0)
 })
+import {train,evaluate,retrieve,capacity} from '../src/simulation/learn.ts'
+import {features} from '../src/domain/registry.ts'
+test('retrieval hits, abstention and policy compared with random exploration',()=>{
+ assert.ok(evaluate().every(r=>r.pass))
+ assert.deepEqual(retrieve(''),[])
+ const result=train()
+ assert.ok(result.solved);assert.equal(result.route.length,9);assert.ok(result.base<50)
+ assert.ok(!train(0).solved)
+ assert.equal(capacity(24,500,1,100).daily,1200000)
+ for(const key of ['id','command']){
+  const fields=features.map(f=>f[key]).filter(Boolean)
+  assert.equal(new Set(fields).size,fields.length)
+ }
+})

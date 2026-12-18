@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: npm install --ignore-scripts --no-fund --no-audit
+      - run: npm ci --ignore-scripts --no-fund --no-audit
       - name: Strict checks and test pyramid
         run: |
           result=0

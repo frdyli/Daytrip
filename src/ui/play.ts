@@ -174,7 +174,7 @@ tools.sudo=()=>{
  const goal=Math.floor(Math.random()*16)
  for(let k=0;k<16;k++){
   const b=btn('Square '+(k+1),()=>{b.textContent=k===goal?'✿':String(Math.abs(k%4-goal%4)+Math.abs(Math.floor(k/4)-Math.floor(goal/4)));b.setAttribute('aria-label',b.textContent+' steps to flower')
-   if(k===goal){label.textContent='A flower for your desktop!';tone(900,.5)} })
+   if(k===goal){label.textContent='A flower for your desktop!';tone(900,.5)} },'','◇')
   grid.append(b)
  }
  body.append(mono('FLOWER.EXE'),label,grid,row(shortcut('paint'),shortcut('radio'),btn('System error',()=>{
