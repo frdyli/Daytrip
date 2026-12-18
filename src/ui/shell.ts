@@ -32,7 +32,7 @@ export function panel(title:string,cls=''){
  return {d,cap,body,close}
 }
 export function menu(){
- const {body,close}=panel('Menu','palette'),input=textBox('Search tools and places…'),list=div('commands')
+ const {body,close,d}=panel('Menu','palette'),input=textBox('Search tools and places…'),list=div('commands')
  const draw=()=>{
   const q=input.value.toLowerCase().trim()
   if(['sudo','gravity off','gravity on','xyzzy'].includes(q)){list.replaceChildren(btn('Run '+q,()=>{close();open(q)},'command','↳  '+q));return}

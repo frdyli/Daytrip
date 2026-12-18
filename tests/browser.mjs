@@ -2,7 +2,7 @@ import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 fs.mkdirSync('captures',{recursive:true})
-const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']})
+const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--disable-gpu-compositing']})
 const errors=[]
 process.env.TZ="Asia/Singapore"
 const axe=fs.readFileSync('node_modules/axe-core/axe.min.js','utf8')
@@ -51,7 +51,7 @@ async function verify(){
   await p.locator('dialog').getByText('Console',{exact:true}).click()
   console.log('PASS Worker telemetry',await p.locator('.bpdetail').innerText())
   await p.keyboard.press('Escape')
-  const b=await ctx.newPage();await b.goto(address);await b.locator('.power').waitFor()
+  const b=await ctx.newPage();await b.goto(address);await b.locator('.power').waitFor();await b.waitForFunction(async()=>{const {db}=await import('./ui/shell.js');return db.saved})
   await p.keyboard.press('j');await p.locator('textarea').fill('Cross-tab fixture')
   await p.getByRole('button',{name:'Keep this note'}).click()
   await b.waitForFunction(async()=>{const {db}=await import('./ui/shell.js');return db.data.entries.length===1})
@@ -90,15 +90,15 @@ async function check(width,height){
   const action=t=>p.locator('dialog[open]').last().getByRole('button',{name:t,exact:true}).first().click()
   const leave=async()=>{while(await p.locator('dialog[open]').count())await key('Escape')}
   await key('q');await action('Mood');await action('Hopeful');await snap('checkin')
-  await action('Save check-in');await leave();await key('b');await p.getByText('Hopeful',{exact:true}).waitFor();await leave()
+  await action('Save check-in');await leave();await key('b');await p.locator('dialog[open] .paper').getByText('Hopeful',{exact:true}).waitFor();await leave()
   await key('d');await action('Add a stop');await action('Read a chapter');await action('Save stop')
   await p.getByRole('button',{name:'Read a chapter',exact:true}).waitFor();await snap('route');await leave()
   await key('p');await action('Wildflower');await action('Postcard');await action('Small joy');await action('Add to passport')
-  await p.getByText('Small joy',{exact:true}).last().waitFor();await leave()
+  await p.locator('dialog[open] .paper').getByText('Small joy',{exact:true}).last().waitFor();await leave()
   await key('f');await action('Start');await action('Pause');await action('End session')
   await key('Control+k');await action('Settings');await action('Save on this device')
   await p.getByText('Switch to temporary mode').waitFor();await p.reload();await p.locator('.power').waitFor()
-  await key('b');await p.getByText('Hopeful',{exact:true}).waitFor()
+  await key('b');await p.locator('dialog[open] .paper').getByText('Hopeful',{exact:true}).waitFor()
   await action('Support');await action('Grounding');await action('Low energy');await leave()
   const launch=async name=>{await key('Control+k');await action(name)}
   await launch('Mixtape');await action('Add sticker 1');await snap('cd');await action('Use as journal cover');await leave()

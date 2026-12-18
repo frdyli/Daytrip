@@ -1,0 +1,24 @@
+# Privacy and threat model
+
+| Boundary | Threat | Current control | Residual risk |
+| --- | --- | --- | --- |
+| Device and origin | Shared browser, extensions, another Pages project on the same origin | Temporary by default. Clear local data. No third-party runtime scripts. | Opt-in local records are plaintext. A project path is not origin isolation. Prefer a dedicated origin for broader use. |
+| DOM | Markup or script in a note, imported sticker or label | Text nodes, typed elements, shape validation, PNG-only inline art. No HTML injection sinks. | Same-origin compromise can still ship other code. |
+| Supply chain | Partial release or tampered asset | Pinned build dependency integrity in package-lock. Manifest hashes each delivered asset. No CDN libraries. | The host serves the worker and hashes too. This cannot authenticate a malicious host. |
+| Persistence | File tampering, lost passphrase | AES-GCM with fresh 96-bit IV, 128-bit salt, PBKDF2-SHA-256 at 600,000 iterations. Validate before replacing. | No recovery key. Weak passphrases can be guessed offline. Working database remains unencrypted. |
+| History | Erase followed by replay | Deletion starts a new generation and clears IDB event and snapshot stores. New writes check the generation. | Other exported files, old device backups or unrefreshed tabs may retain copies. |
+| Rendering | Lost GPU or message flood | One in-flight paint, CSS layers, bounded retries. | Device-specific graphics issues are possible. |
+| Engineering tools | Exposing journal text in diagrams | Receipt metadata, count-only replay, isolated chaos DB, static retrieval corpus. | People looking at the screen can still see event types and counts. |
+| Health and safety | Mistaking an app for monitoring | No goals, streaks, silent alerts, autonomous interventions or diagnostic scores. Help shortcuts remain on screen. | The app cannot assess physical risk, contact anyone or enforce a pause outside the browser. |
+
+## Browser policy
+
+The entry document denies all resources by default. Local module scripts, workers, manifest, stylesheet, same-origin static requests, data fonts and local images are allowed. Individual style attributes position the game objects, update progress and express transforms. Script attributes and evaluation remain disallowed. The Trusted Types policy can issue only the two hard-coded worker URLs. It never accepts HTML. There is no camera, microphone, remote font service or analytics integration. No entry text enters a URL, console report, worker message or network payload.
+
+Pages cannot set every useful response header via a meta element. On a dedicated host add frame-ancestors, Permissions-Policy, isolation headers after testing and a CSP on worker responses. The present PWA has no access control for visitors to the public site. No personal save is shipped in the site bundle.
+
+## Recovery and boundaries
+
+New saves are opt-in. Older v1 saves are copied only after validating a recognised object. The migration keeps unknown fields and removes the original key only after a successful durable commit. Invalid data is left in place and the app reports temporary mode. Export before changing devices or clearing browser data. Temporary sessions disappear on reload, including when storage has been deliberately switched off. Backups contain the current application data, with no undo or telemetry history.
+
+Review pauses hide history and example previews from ordinary use. The clock, device and backups remain under the owner's control. This is a convenience feature. A person needing urgent help should use appropriate local care. Daytrip is not medical care or emergency response.

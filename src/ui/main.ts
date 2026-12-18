@@ -118,7 +118,7 @@ function loop(t:number){
  const pos=world.advance(dt)
  if(powerState!==world.power)screen()
  paint(pos)
- if(world.scene==='Meadow'){
+ if(world.scene==='Meadow'&&!document.querySelector('dialog[open]')){
   if(!still())critter.style.translate=(Math.sin(world.time*.47)*15)+'vw 0'
   critter.dataset.state=world.pip
  }

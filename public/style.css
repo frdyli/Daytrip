@@ -4,7 +4,7 @@ body{margin:0;color:var(--ink);background:#244c30;font:16px/1.45 DM,system-ui,sa
 h1,h2,h3,p{margin:0}h1,h2{font:400 2.3em/1 Fraunces,Georgia,serif;letter-spacing:-.045em}h3{font-size:1.12em}
 button,input,select,textarea{color:inherit;font:inherit}button{cursor:pointer;font-weight:700;border-radius:22px;border:0;background:#fff;padding:9px 16px;min-height:44px;transition:scale .18s,translate .25s,background-color .2s}
 button:disabled{cursor:default;opacity:.55}button:not(:disabled):active{scale:.95}
-@media(hover:hover){button:not(:disabled):hover{translate:0 -2px;filter:brightness(1.04)}}
+@media(hover:hover){button:not(:disabled):hover{translate:0 -1px;filter:brightness(1.04)}}
 :focus-visible{outline:3px solid #092392!important;outline-offset:3px!important;box-shadow:0 0 0 6px white!important}
 [hidden]{display:none!important}img{-webkit-user-drag:none}i{font-style:normal}
 .mono,.eyebrow,.how,.power{font:700 12px/1.3 var(--mono);letter-spacing:.09em}
@@ -17,7 +17,7 @@ header{top:max(env(safe-area-inset-top),3.7dvh)}footer{bottom:max(env(safe-area-
 .logo{margin-right:auto;display:flex;align-items:center;gap:9px;letter-spacing:-.06em;font:italic 400 35px/1 Fraunces,Georgia,serif;text-shadow:0 2px 8px #00250da8;padding:0 4px}
 .logo img{width:39px;rotate:-14deg;border-radius:50%}
 .glass,.rescue,.route,.how{background:#122e24df;box-shadow:inset 0 0 0 1px #ffffff61,0 3px 10px #12254032;color:#fffdf3}
-.glass,.rescue,.route{display:flex;align-items:center;justify-content:center;border-radius:35px;gap:6px;font-size:14px;backdrop-filter:blur(10px)}
+.glass,.rescue,.route{display:flex;align-items:center;justify-content:center;border-radius:35px;gap:6px;font-size:14px;backdrop-filter:none}
 .blue i{font-size:19px}.menub i{font-size:17px}.menub{gap:12px}
 .route,.rescue{gap:0;padding:3px 6px}
 .rescue button{padding:6px 12px;display:flex;align-items:center;gap:6px;font-weight:400}
@@ -84,7 +84,7 @@ h1 em{font-weight:400;color:#ffef94}h1 sup{font:italic .44em Georgia;color:#fffc
 .door{top:33%;left:69%;width:min(17vw,24dvh);aspect-ratio:1/1.85;border:8px solid #fffdef;border-radius:1vw;background:url(lawn.svg) center/cover;box-shadow:0 0 45px #fffcb6,inset 0 0 14px #2b3e35,10px 26px 14px #203a193d;transform:perspective(640px) rotateY(16deg);color:#1f274f}
 .door i{position:absolute;inset:0;background:linear-gradient(120deg,#fff,#ffedbb);box-shadow:inset 0 0 0 6px #fff,inset 0 0 0 8px #eddaad;transform:perspective(600px) rotateY(-54deg);transform-origin:left;transition:transform .7s}.door:hover i{transform:perspective(600px) rotateY(-112deg)}.door i:after{content:'●';position:absolute;right:9%;color:#d09b34;top:45%;font-size:2em}
 .door span{position:absolute;bottom:-24px;left:50%;translate:-50% 0;white-space:nowrap;background:white;padding:10px 16px;border-radius:20px}
-.critter{width:min(18vw,31dvh);left:36%;top:58%;background:transparent}.critter .pip,.balloon .pip{width:100%;filter:drop-shadow(0 0 13px #fff9bd)}.critter[data-state=nap] img{rotate:-34deg;scale:1 .75}.critter[data-state=chase]:hover img{rotate:8deg;scale:1.13}
+.critter{will-change:transform,translate;width:min(18vw,31dvh);left:36%;top:58%;background:transparent}.critter .pip,.balloon .pip{width:100%;filter:drop-shadow(0 0 13px #fff9bd)}.critter[data-state=nap] img{rotate:-34deg;scale:1 .75}.critter[data-state=chase]:hover img{rotate:8deg;scale:1.13}
 .picnic .rug{left:6%;width:120%;rotate:6deg}
 .board{top:50%;left:50%;width:min(78vw,112dvh);aspect-ratio:1.65;transform:translate(-50%,-50%) rotate(-3deg);background:radial-gradient(#95471d66 12%,transparent 14%) 0 0/7px 9px,radial-gradient(#fed99066 12%,transparent 18%) 3px 1px/6px 11px,#cb874c;border:13px solid #ffeeb5;box-shadow:inset 0 6px 12px #7a271b5c,0 5px #aa6740,0 23px 30px #2b204e75;border-radius:17px;display:grid;grid-template-columns:repeat(3,1fr);padding:3% 5%;gap:10%;align-items:center}
 .object{position:relative;border-radius:2px;padding:7%;background:var(--paper);box-shadow:3px 8px 8px #4c221954;rotate:7deg;color:var(--ink);height:100%;font-size:clamp(14px,1.5vw,24px);font-family:Fraunces,serif}
@@ -218,3 +218,5 @@ dialog>.rescue{backdrop-filter:none}.panelbody .chip{text-transform:none}
 .device{transition:scale .63s,translate .63s}.entering .device{scale:2.7;translate:-18vw 21%}
 .sceneTitle{max-width:88%}
 @media(max-width:375px){.thoughts{width:83%}.thoughts .bubble{padding:8px 12px}.choices{gap:8px}.intro{top:14%}}
+main:has(.meadow:not([hidden])) .critter{transition:none}
+body:has(dialog[open]) main *{animation-play-state:paused!important}
