@@ -1,0 +1,55 @@
+name: Publish Daytrip
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare the standalone app
+        run: |
+          test -s index.html
+          mkdir _site
+          cp index.html _site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy Daytrip
+        id: deployment
+        uses: actions/deploy-pages@v5
+      - name: Check the live application
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for attempt in {1..12}; do
+            if curl --fail --silent --show-error --location --max-time 15 "${PAGE_URL}?rev=${GITHUB_SHA}" -o /tmp/daytrip.html && cmp -s index.html /tmp/daytrip.html; then
+              echo "Live HTML matches the deployed commit."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Could not confirm the new version at the published URL."
+          exit 1
