@@ -50,3 +50,20 @@ for(let n=0;n<3;n++){
 svg('charm',`<defs>${grad('gel',['fffba5','ffbaec','a965f7','9de9ff','e2c7fa'],.45)}</defs>
 <g stroke-linejoin="round" stroke-linecap="round"><path d="M60 8L76 43L113 49L84 75L91 112L60 94L26 111L35 74L7 48L44 43Z" fill="url(#gel)" stroke="#9166c7" stroke-width="12"/><path d="M60 7L76 42L113 48L84 74L91 111L60 93L26 110L35 73L7 47L44 42Z" fill="url(#gel)" stroke="#ffebfe" stroke-width="8"/><path d="M55 29L46 50L24 53M60 85L84 98" stroke="white" fill="none" stroke-width="4"/><path d="M50 59v4m22-4v4m-15 4q4 5 8 0" fill="none" stroke="#502777" stroke-width="3"/></g>`,'0 0 120 120')
 svg('loop','<path d="M2 55Q109 76 96 28C85-13 23 43 79 50Q143 62 162 6M136 10L162 5L167 30" fill="none" stroke="#fffdda" stroke-width="4" stroke-linecap="round"/>','0 0 172 68')
+// Pre-rasterize the dense, static vegetation once. Save a small thumbnail for the LCD.
+const sharp=(await import('sharp').catch(()=>null))?.default
+if(sharp){
+ const {rmSync,readFileSync,writeFileSync}=await import('node:fs')
+ const replace=(file,a,b)=>writeFileSync(file,readFileSync(file,'utf8').replaceAll(a,b))
+ for(const n of ['lawn','field','sky']){
+  const src='dist/'+n+'.svg'
+  const art=sharp(src,{density:96})
+  if(n==='field')await art.clone().resize(800).webp({quality:87}).toFile('dist/thumbnail.webp')
+  await art.resize(2100).webp({quality:n==='sky'?91:79}).toFile('dist/'+n+'.webp')
+  rmSync(src)
+  replace('dist/style.css',n+'.svg',n+'.webp')
+ }
+ replace('dist/style.css','.tinyfield{background:url(field.webp)','.tinyfield{background:url(thumbnail.webp)')
+ replace('dist/style.css','.print{height:76%;display:grid;place-items:center;background:url(field.webp)','.print{height:76%;display:grid;place-items:center;background:url(thumbnail.webp)')
+}
+export const sharpArt=!!sharp

@@ -2,7 +2,11 @@ import {observe,rollover} from './tools.ts'
 import {features,scenes,type Scene} from '../domain/registry.ts'
 import {sound,tone,waves} from '../audio/sound.ts'
 import {el,div,pic,btn,mono,say} from './kit.ts'
-import {db,world,quality,ui,still,pref,open,rescue,menu} from './shell.ts'
+import {db,world,quality,ui,still,pref,open,rescue,menu,tools} from './shell.ts'
+let combo=''
+const toys=['arcade','quest','paint','thread','disc','chord','tide','pet','tv','phone','sudo','gravity off','gravity on','xyzzy']
+async function souvenir(id:string){const game=await import('./play.ts');await game.find(id)}
+for(const name of toys)tools[name]=async()=>{await import('./play.ts');return tools[name]()}
 const main=document.querySelector('main')!,stage=div('stage'),settings=el('header')
 const logo=btn('Daytrip home',()=>ui.go(0),'logo',pic('./icon.svg'),'Daytrip')
 const music=btn('Music',()=>{sound.on=!sound.on;if(!sound.on)waves(false);else tone();ui.refresh()},'glass')
@@ -60,8 +64,8 @@ const intro=div('intro',div('eyebrow',el('i'),' A POCKET WORLD',el('i')),el('h1'
  btn('How to play',()=>open('help'),'how','How to play  ↗'))
 pocket.append(div('rug'),div('vignette'),intro,consoleRoot,stars(6))
 for(let i=0;i<9;i++)pocket.append(pic('./daisy.svg','daisy f'+i))
-const door=btn('Open the door',()=>ui.go(2),'door',el('i'),mono('Picnic ↗'))
-const critter=btn('Visit Pip',()=>open('passport'),'critter',pip())
+const door=btn('Open the door',()=>{ui.go(2);if(lighting()==='night')return souvenir('Moon key')},'door',el('i'),mono('Picnic ↗'))
+const critter=btn('Visit Pip',()=>open('pet'),'critter',pip())
 meadow.append(div('tint'),el('h2','sceneTitle','The meadow'),div('thoughts',...linked('Meadow',['day','quick','phone','tv'],'bubble')),door,critter,stars(5))
 const board=div('board')
 for(const b of linked('Picnic',['book','passport','post','journal','mail','disc'],'object')){
@@ -70,7 +74,7 @@ for(const b of linked('Picnic',['book','passport','post','journal','mail','disc'
 picnic.append(div('rug'),board,stars(3))
 const basket=btn('Float with Pip',()=>open('focus'),'balloon',div('globe',el('i','','✦')),pip(),div('basket'))
 const counter=el('output','time','15:00')
-sky.append(div('tint'),basket,div('flight',el('h2','','Above the clouds'),counter,...linked('Sky',['focus','radio'],'bubble')),stars(4))
+sky.append(div('tint'),basket,div('flight',el('h2','','Above the clouds'),counter,...linked('Sky',['focus','radio','chord'],'bubble')),stars(4))
 const quiet=btn('Quiet light',()=>main.classList.toggle('quiet'),'bubble','Hold for quiet')
 aurora.append(div('ribbon'),div('ribbon ribbon2'),div('starscape'),div('nightdesk',pip(),el('h2','','Drift awhile'),div('choices',...linked('Aurora',['sleep','ground','tide'],'bubble'),quiet)),stars(6))
 let last=0,painted=-1,clock='',hold=0
@@ -103,7 +107,7 @@ ui.refresh=()=>{
  music.textContent=sound.on?'♫  On':'♫  Off';music.setAttribute('aria-pressed',String(sound.on))
  if(still())world.go(world.target,true)
 }
-ui.flash=()=>{shell.animate(still()?[{opacity:.8},{opacity:1}]:[{rotate:'0deg'},{rotate:'-8deg'},{rotate:'6deg'},{rotate:'0deg'}],{duration:420});say('You found the wishing star ✦')}
+ui.flash=()=>{shell.animate(still()?[{opacity:.8},{opacity:1}]:[{rotate:'0deg'},{rotate:'-8deg'},{rotate:'6deg'},{rotate:'0deg'}],{duration:420});void souvenir('Wish').catch(()=>say('Star charm ✦'))}
 function loop(t:number){
  const dt=t-last;last=t
  quality.add(dt)
@@ -151,7 +155,12 @@ window.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&key==='k'){e.preventDefault();menu();return}
  const form=(e.target as HTMLElement).matches('input,textarea,select,[contenteditable]')
  if(e.ctrlKey||e.metaKey||(form&&!e.altKey))return
+ if(!form&&!document.querySelector('dialog[open]')){
+  combo=(combo+key.replace('arrow','')).slice(-40)
+  if(combo.endsWith('upupdowndownleftrightleftrightba')){void souvenir('Pixel cat');open('sudo');return}
+ }
  const f=features.find(f=>f.command===key)
+ if(combo.endsWith('leftrightleftrightb'))return
  if(f&&(['h','g','l'].includes(key)||!document.querySelector('dialog[open]'))){e.preventDefault();open(f.id);return}
  if(document.querySelector('dialog[open]'))return
  if(key==='escape'){main.classList.remove('quiet');back()}

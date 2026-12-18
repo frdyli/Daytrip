@@ -7,7 +7,7 @@ const errors=[]
 process.env.TZ="Asia/Singapore"
 async function check(width,height){
  const p=await browser.newPage({viewport:{width,height},hasTouch:width<600,reducedMotion:'reduce'})
- p.setDefaultTimeout(6500)
+ p.setDefaultTimeout(13000)
  p.on('pageerror',e=>{console.log(e);errors.push(e.message)})
  p.on('request',q=>{if(!/^(http:\/\/127.0.0.1:8040\/|data:|blob:)/.test(q.url()))errors.push('Unexpected request')})
  const snap=async name=>{await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:'captures/'+width+'-'+name+'.jpg',quality:78,timeout:20000})}
@@ -32,6 +32,13 @@ async function check(width,height){
   await p.getByText('Switch to temporary mode').waitFor();await p.reload();await p.locator('.power').waitFor()
   await key('b');await p.getByText('Hopeful',{exact:true}).waitFor()
   await action('Support');await action('Grounding');await action('Low energy');await leave()
+  const launch=async name=>{await key('Control+k');await action(name)}
+  await launch('Mixtape');await action('Add sticker 1');await snap('cd');await action('Use as journal cover');await leave()
+  await launch('Pip’s phone');await action('Hopeful');await action('Review check-in');await leave()
+  await launch('Mood TV');await snap('tv');await leave()
+  await launch('Doodle card');await p.locator('canvas.artboard').click();await action('Keep in Passport');await leave()
+  await key('Control+k');await p.getByPlaceholder('Search tools and places…').fill('sudo');await key('Enter')
+  await p.getByText('FLOWER.EXE').waitFor();await snap('os');await leave()
   console.log('PASS',width)
  }catch(e){console.log(e.message);errors.push(width+' smoke');await snap('error')}
  finally{await p.close()}

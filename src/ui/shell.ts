@@ -34,6 +34,7 @@ export function menu(){
  const {body,close}=panel('Menu','palette'),input=textBox('Search tools and places…'),list=div('commands')
  const draw=()=>{
   const q=input.value.toLowerCase().trim()
+  if(['sudo','gravity off','gravity on','xyzzy'].includes(q)){list.replaceChildren(btn('Run '+q,()=>{close();open(q)},'command','↳  '+q));return}
   list.replaceChildren()
   for(const f of features)if((f.id+' '+f.label+' '+f.purpose).toLowerCase().includes(q))
    list.append(btn(f.label,()=>{close();open(f.id)},'command',f.label,mono(f.command.toUpperCase()||f.anchor)))
