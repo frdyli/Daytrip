@@ -10,7 +10,7 @@ def load(name):
     with archive.open(path) as file:
         yield from csv.DictReader(io.TextIOWrapper(file,encoding='utf-8-sig'))
 foods={r['fdc_id']:r['description'] for r in load('food')}
-codes={r['fdc_id']:r['ndb_number'] for r in load('sr_legacy_food')}
+codes={r['fdc_id']:r.get('ndb_number',r.get('ndb_no','')) for row in load('sr_legacy_food') for r in [{k.lower():v for k,v in row.items()}]}
 rows={k:{} for k in foods}
 for row in load('food_nutrient'):
     idx=row['nutrient_id']

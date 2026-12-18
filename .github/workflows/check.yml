@@ -21,6 +21,7 @@ jobs:
           ls node_modules/@zxing/library/umd
           find node_modules/@tesseract.js-data -name '*.traineddata.gz'
           ls node_modules/tesseract.js-core
+          npm install --ignore-scripts --no-fund --no-audit --prefix native
       - name: Prepare USDA SR Legacy reference for manual ingredient selection
         if: always()
         run: |
@@ -33,4 +34,5 @@ jobs:
           path: |
             reference/
             package-lock.json
+            native/package-lock.json
           retention-days: 1
