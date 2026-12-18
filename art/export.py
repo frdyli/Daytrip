@@ -17,7 +17,6 @@ def part(o,name):
         if 'ribbon' in p:return 2
         p=p.parent
     x,y,z=o.matrix_world.translation
-    if name=='journal' and z>.397 and o.type!='EMPTY':return 1
     if name=='phone' and z>.29:
         if y<-.99:
             return 10+round((-1.19-y)/.409)*3+1+round(x/.66)

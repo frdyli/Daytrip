@@ -334,16 +334,19 @@ def book():
     mix.inputs[1].default_value=linear('f5f5ee');mix.inputs[2].default_value=linear('788fc0')
     wire.new(mathnode('MULTIPLY',mathnode('ADD',check(sep.outputs[0]),check(sep.outputs[1])),.5),mix.inputs[0])
     wire.new(mix.outputs[0],nodes['Principled BSDF'].inputs['Base Color'])
+    cover=group()
+    cover['hinge']=True
+    cover.name='Front cover'
     for v in [-.405,.405]:
-        box(0,0,v,3.69,4.83,.139,.223,fabric)
+        box(0,0,v,3.69,4.83,.139,.223,fabric,cover if v>0 else None)
     box(-.085,0,0,3.379,4.61,.746,.133,paper)
     for z in range(0,30,4 if live else 1):box(-.085,0,-.349+z*.024,3.389,4.626,.009,.139,ivory)
     box(-1.712,0,0,.35,4.809,.92,.156,fabric)
-    box(-.12,.34,.48,2.137,1.317,.035,.103,paper)
-    cord(edge(1.98,1.19,.069,.508),.009,navy,group(-.12,.34,0),True)
-    txt(-.12,.411,.511,'Journal',.535,navy,family='italic')
-    txt(-.12,.047,.512,'V O L .   0 1',.122,navy,family='mono')
-    star(-.12,.803,.521,.115,chrome,n=4)
+    box(-.12,.34,.48,2.137,1.317,.035,.103,paper,cover)
+    cord(edge(1.98,1.19,.069,.508),.009,navy,group(-.12,.34,0,parent=cover),True)
+    txt(-.12,.411,.511,'Journal',.535,navy,cover,family='italic')
+    txt(-.12,.047,.512,'V O L .   0 1',.122,navy,cover,family='mono')
+    star(-.12,.803,.521,.115,chrome,cover,n=4)
     if not live:box(1.367,0,.005,.188,4.85,.983,.038,navy,b=.025)
     if not live:
         for j in range(22):disc(1.37,j*.2-2.1,.506,.012,.008,alloy,n=14)

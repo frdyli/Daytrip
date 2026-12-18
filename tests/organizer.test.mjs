@@ -48,7 +48,9 @@ test('each renderable has valid indexed geometry and all phone keys have separat
   for(let i=0;i<h.count;i++){
    const index=from+i*12
    assert.ok(raw[index+9]<h.materials.length)
-   parts.add(raw[index+10])
+   const joint=raw[index+10]
+   parts.add(joint)
+   if(h.name==='journal'&&raw.readInt16LE(index)>1.85*4000)assert.equal(joint,0,'Pen must stay next to the paper')
   }
   const start=from+12*h.count
   assert.equal((raw.length-start)%6,0)
@@ -77,4 +79,3 @@ test('editing one journal page retains its neighbours and supports undo and redo
  assert.throws(()=>act({...op,index:0}))
  assert.throws(()=>act({...op,index:4}))
 })
-
