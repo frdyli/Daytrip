@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto'
 const sha=b=>createHash('sha256').update(b).digest('hex')
 rmSync('dist',{recursive:true,force:true})
 cpSync('public','dist',{recursive:true});cpSync('type.css','dist/type.css')
+await import('./landscape.mjs')
 for(const file of readdirSync('src',{recursive:true}).filter(x=>x.endsWith('.ts'))){
  const target='dist/'+file.replace(/\.ts$/,'.js')
  mkdirSync(target.slice(0,target.lastIndexOf('/')),{recursive:true})

@@ -4,6 +4,7 @@ import fs from 'node:fs'
 fs.mkdirSync('captures',{recursive:true})
 const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']})
 const errors=[]
+process.env.TZ="Asia/Singapore"
 async function check(width,height){
  const p=await browser.newPage({viewport:{width,height},hasTouch:width<600,reducedMotion:'reduce'})
  p.setDefaultTimeout(6500)
@@ -14,8 +15,9 @@ async function check(width,height){
  try{
   await p.goto('http://127.0.0.1:8040/')
   await snap('start')
-  await click('Add a test stop')
-  await p.getByText(/4 stops/).waitFor()
+  await p.locator('.power').click();await p.locator('.power').click();await snap('meadow')
+  await click('Open the door');await snap('picnic')
+  await click('Visit Sky');await snap('sky');await click('Visit Aurora');await snap('aurora')
   console.log('PASS',width)
  }catch(e){console.log(e.message);errors.push(width+' smoke');await snap('error')}
  finally{await p.close()}

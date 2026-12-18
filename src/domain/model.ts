@@ -32,7 +32,7 @@ export function validate(s:Data):Data{
 }
 export function migrate(raw:unknown,day:string):Data{
  if(!raw||typeof raw!=='object'||Array.isArray(raw)||!('entries' in raw)||!('cards' in raw)||!('stops' in raw))throw Error('Incomplete save')
- return validate({...seed(day),...structuredClone(raw)})
+ return validate({...seed(day),...structuredClone(raw)} as Data)
 }
 export type Change=
  |{type:'start';value:Data}
