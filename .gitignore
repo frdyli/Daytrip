@@ -1,7 +1,5 @@
-node_modules/
+dist/
 captures/
-__pycache__/
-/bay.png
-/item?.png
-/depth????.png
+node_modules/
 .DS_Store
+*.tsbuildinfo

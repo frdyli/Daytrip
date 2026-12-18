@@ -1,0 +1,7 @@
+*{box-sizing:border-box}
+body{margin:0;color:#192846;background:#fffbed;font:16px/1.45 DM,system-ui,sans-serif}
+h1,h2,h3,p{margin:0}h1,h2{font:400 2.3em/1 Fraunces,Georgia,serif;letter-spacing:-.045em}
+main{padding:4vw}
+button,input,select,textarea{color:inherit;font:inherit}button{cursor:pointer;font-weight:700;border-radius:20px;border:1px solid #adb3c1;background:#fff;padding:9px 14px;min-height:44px}
+:focus-visible{outline:3px solid #092392;outline-offset:3px;box-shadow:0 0 0 6px white}
+[hidden]{display:none!important}

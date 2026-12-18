@@ -1,0 +1,22 @@
+export const scenes=['Pocket','Meadow','Picnic','Sky','Aurora'] as const
+export type Scene=typeof scenes[number]
+export type Feature={id:string;label:string;anchor:Scene;command:string;owner:string;permissions:string[];schema:number;purpose:string;api:string[];deps:string[]}
+function mod(id:string,label:string,anchor:Scene,command:string,owner:string,purpose:string,permissions:string[]=[]):Feature{
+ return {id,label,anchor,command,owner,purpose,permissions,schema:2,api:['open('+id+')',...(owner==='none'?[]:['project('+owner+')'])],deps:owner==='none'?['shell']:['shell','domain','storage']}
+}
+export const features=[
+ mod('day','My day','Meadow','d','stops','Plan, edit and check off today’s stops.'),
+ mod('quick','Quick log','Meadow','q','entries','Record a moment in your own words.'),
+ mod('book','Logbook','Picnic','b','entries','Review, pause or remove entries.'),
+ mod('journal','Journal','Picnic','j','entries','Keep a private note.'),
+ mod('passport','Passport','Picnic','p','cards','Dress Pip, decorate home and browse memories.'),
+ mod('post','Postcard','Picnic','','cards','Write and download a card.',['download']),
+ mod('mail','Pip’s letters','Picnic','','cards','Choose an ending to a story.'),
+ mod('focus','Focus','Sky','f','none','Float with a timer that you can pause.'),
+ mod('radio','Coastal radio','Sky','','none','Listen to locally synthesised waves.',['audio']),
+ mod('sleep','Sleep','Aurora','','entries','Describe your rest.'),
+ mod('support','Support','Aurora','h','none','Find words to ask for company.'),
+ mod('ground','Grounding','Aurora','g','none','Notice the world around you.'),
+ mod('low','Low energy','Aurora','l','none','One small choice. Nothing to fill in.'),
+ mod('settings','Settings','Pocket',',','preferences','Change scenery, privacy and backups.',['local storage','download'])
+]
