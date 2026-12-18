@@ -6,7 +6,7 @@ import {day} from '../storage/store.ts'
 import {primary,rollover,shortcut} from './tools.ts'
 import {listPlan} from './plan.ts'
 import {viewMode,opts,mode,detailed,link,logMoment,moment,planned,facts} from './daydata.ts'
-import {foodLog} from './foodlog.ts'
+import {foodLog,type DayDraft} from './foodlog.ts'
 import {moveView} from './movement.ts'
 import './kitchen.ts'
 import './community.ts'
@@ -86,23 +86,24 @@ export function timeline(list:Entry[],redraw:()=>void){
  if(!line.childElementCount)line.append(p(readingPaused()?'Review is paused. You can keep adding moments.':'Your notes will appear here as you go.'))
  return line
 }
-function today(root:HTMLElement,redraw:()=>void){
+function today(root:HTMLElement,redraw:()=>void,draft:DayDraft){
  const feed=entries(),food=feed.filter(e=>e.type==='Food'),meals=(db.data.meals??[]).filter(m=>m.date===key())
  const name=db.data.name
  const title=key()===day()?(name?'Hello, '+name:'Today'):shortDate(date())
  const main=div('hubPrimary'),rail=div('hubAside')
- const quick=textBox('What did you have?');quick.maxLength=300
+ const quick=textBox('What did you have?',draft.quick??'');quick.maxLength=300
+ quick.oninput=()=>{draft.quick=quick.value}
  const log=primary('Add',async()=>{
   if(!quick.value.trim())return quick.focus()
   log.disabled=true
-  try{await logMoment(moment('Food',quick.value.trim()));redraw();say('Added to your day')}finally{log.disabled=false}
+  try{await logMoment(moment('Food',quick.value.trim()));draft.quick='';redraw();say('Added to your day')}finally{log.disabled=false}
  })
  quick.onkeydown=e=>{if(e.key==='Enter')log.click()}
  const form=div('quickLine',icon('meals',20),quick,log)
  const head=div('plateSummary',div('plateText',mono('Food journal'),h('On my plate'),p(food.length?food.map(e=>e.note||e.tags[0]||'Meal').join(' · '):'A quick note is enough.'),btn('Open Food',()=>launch('food'),'textLink','Food journal',icon('right',15))),btn('Rotate plate',()=>open('tray'),'plateArt',pic(objectPath('plate'))))
  const plans=div('foodPlans')
  for(const m of meals){
-  const exists=food.some(e=>e.ref===planned(m)||e.note&&normal(e.note)===normal(m.text))
+  const exists=food.some(e=>e.ref===planned(m)||!e.ref&&e.note&&normal(e.note)===normal(m.text))
   const b=btn(exists?'Recorded '+m.text:'Add '+m.text+' to log',async()=>{
    if(exists){open('food');return}
    b.disabled=true
@@ -128,6 +129,7 @@ export function launch(id:string){
  const host=div('hubContent',nav,section)
  body.replaceWith(header,host)
  let area=id
+ const drafts=new Map<string,DayDraft>()
  function go(target:string){
   if(target==='journal'){open('journal');return}
   area=target;paint();section.scrollTop=0
@@ -147,8 +149,11 @@ export function launch(id:string){
   const inner=div('hubPage')
   section.replaceChildren(inner)
   d.setAttribute('aria-label',area==='today'?'Today':area==='food'?'Food':'Move & Body')
-  if(area==='today')today(inner,refresh)
-  if(area==='food')foodLog(inner,refresh)
+  if(!db.saved&&db.data.entries.length)inner.append(btn('Keep this session',()=>open('settings'),'keepSession',icon('disk',16),'Temporary session',el('span','','Save on this device')))
+  const draft=drafts.get(key())??{}
+  drafts.set(key(),draft)
+  if(area==='today')today(inner,refresh,draft)
+  if(area==='food')foodLog(inner,refresh,draft)
   if(area==='move')moveView(inner,refresh)
   inner.append(div('localHint',btn('Storage settings',()=>open('settings'),'',icon('disk',15),db.saved?'Saved in this browser':'Temporary · Save on this device'),btn('Explore objects',showDesk,'','Explore desk',icon('open',15))))
  }

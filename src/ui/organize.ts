@@ -1,3 +1,4 @@
+import {planned} from './daydata.ts'
 import {tools,db,world,panel,ui,open} from './shell.ts'
 import {primary,shortcut,set,log,rollover} from './tools.ts'
 import {tone,sound} from '../audio/sound.ts'
@@ -36,7 +37,7 @@ export function mealPlanner(suggestion=''){
    body.append(mono(dateLabel),title,options,primary('Save idea',async()=>{
     const text=title.value.trim()
     if(!text)return say('Write something to keep.')
-    const meal={date,text,slot}
+    const meal={id:list[index]?.id??crypto.randomUUID(),date,text,slot}
     if(index<0)list.push(meal);else list[index]=meal
     await write()
    }))
@@ -55,7 +56,7 @@ export function mealPlanner(suggestion=''){
   if(!entries.length)body.append(div('empty',pic(objectPath('calendar')),p('Somewhere to put ideas for this day. Change your mind as often as you like.')))
   for(const m of entries){
    const actions=row(btn('Edit',()=>edit(m.i)),btn('Keep in jar',async()=>{await keep(m.text);draw()}))
-   actions.append(btn('Record this',()=>{editing=true;log(0,m.slot==='Anytime'?[]:[m.slot==='Snack'?'Snack':'Meal'],m.text,{body,close:draw,back:'Back to meal planner'})}))
+   actions.append(btn('Record this',()=>{editing=true;log(0,m.slot==='Anytime'?[]:[m.slot==='Snack'?'Snack':'Meal'],m.text,{body,close:draw,ref:planned(m),back:'Back to meal planner'})}))
    body.append(div('paper',mono(m.slot),p(m.text),actions))
   }
   body.append(primary('Add a meal idea',()=>edit()),row(btn('Pick from jar',()=>jar(s=>{draw();edit(-1,s)})),btn('Food check-in',()=>{editing=true;log(0,[],'',{body,close:draw,back:'Back to meal planner'})})),el('small','','Ideas stay separate from your log. You choose what to record.'))

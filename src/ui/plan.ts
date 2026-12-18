@@ -50,7 +50,7 @@ function recap(){
  const notes=entries().slice().sort((a,b)=>a.t-b.t)
  if(notes.length)summary.append(h('Moments'),...notes.map(e=>btn('Read '+e.type,()=>{
   if(e.type==='Journal'){ui.pageAt(e.t);open('journal')}else if(e.type==='Food')open('food');else if(e.type.startsWith('Movement')||e.type==='Body')open('move');else open('book')
- },'agenda',mono(new Date(e.t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})),div('moment',el('strong','',e.type),document.createTextNode(e.note.slice(0,50)||e.tags.join(' · ')||(e.page?.voice?'Voice note':e.page?.photo?'Photo':e.page?.stamps.length?'Stickers':''))))))
+ },'agenda',mono(db.data.options?.mode==='hidden'?'':new Date(e.t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})),div('moment',el('strong','',e.type),document.createTextNode(e.note.slice(0,50)||e.tags.join(' · ')||(e.page?.voice?'Voice note':e.page?.photo?'Photo':e.page?.stamps.length?'Stickers':''))))))
  if(!meals.length&&!notes.length&&!readingPaused())summary.append(p('Plans, check-ins and journal pages for this date will appear here.'))
  return summary
 }

@@ -81,7 +81,13 @@ dialog.hub.work[open]:has(~dialog.work[open]){display:none}
 .flowBox{padding:clamp(16px,2vw,25px)}
 .petNote{background:var(--blush);padding:12px 16px;gap:15px}
 .petNote h3{font-style:italic;margin-top:5px;font-size:28px;overflow-wrap:anywhere}
-.petNote .mono{font-size:10px}
+.petNote .mono{font-size:11px;color:var(--ink)}
+.keepSession{margin-bottom:14px;font-size:13px;color:var(--ink);min-height:38px;padding:8px 14px;border:1px solid var(--line);border-radius:15px;background:var(--solid);width:fit-content}
+.keepSession svg{flex:none}
+.keepSession span{text-decoration:underline;text-underline-offset:3px}
+.hub .plateText p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;overflow-wrap:anywhere}
+.hub .choices,.hub .chip{overflow-wrap:anywhere}
+.hub button,.hub input{max-width:100%}
 .petImage{width:38%;max-width:133px;flex:none}
 .jumpList{padding:6px 16px}
 .jump img{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 4px 4px #21304020)}

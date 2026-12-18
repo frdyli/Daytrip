@@ -36,11 +36,13 @@ Open the corresponding Blender project. The top-level empty carries the product 
 ```sh
 COLLECTION=friends SAVE_SOURCE=1 sh art/render.sh
 blender --background --factory-startup --python-exit-code 1 --python art/export.py --
+# Rebuild the food and movement objects
+COLLECTION=daily SAVE_SOURCE=1 sh art/render.sh plate basket sport
+blender --background --factory-startup --python-exit-code 1 --python art/export.py -- plate basket sport
 # To rebuild just the two hinged objects
 blender --background --factory-startup --python-exit-code 1 --python art/export.py -- phone journal
 ```
 
-The exporter sets `DAYTRIP_MESH` for the interactive version, which reduces subdivision, straightens the open phone and adds detail on its outside. Each of the 18 files in `public/shapes/` stores one indexed mesh in a gzip stream. A little-endian uint32 header size precedes space-padded JSON with a material palette, framing and vertex count. Each 12-byte vertex holds three signed 16-bit coordinates scaled by 4,000, three signed 8-bit normal components and unsigned bytes for material, joint and padding. The rest is a list of unsigned 16-bit triangle indices.
+The exporter sets `DAYTRIP_MESH` for the interactive version, which reduces subdivision, straightens the open phone and adds detail on its outside. Each of the 21 files in `public/shapes/` stores one indexed mesh in a gzip stream. A little-endian uint32 header size precedes space-padded JSON with a material palette, framing and vertex count. Each 12-byte vertex holds three signed 16-bit coordinates scaled by 4,000, three signed 8-bit normal components and unsigned bytes for material, joint and padding. The rest is a list of unsigned 16-bit triangle indices.
 
 Joint 1 hinges the phone or book. Joint 2 is the optional ribbon. The 17 keypad and navigation parts use IDs 10 through 26. Keep pivot coordinates in `src/rendering/mesh.ts` and key projections in `src/ui/viewer.ts` aligned with any Blender geometry edits. The renderer reads the mesh on demand and repaints on interaction or display changes. Direct edits to a saved Blender file are independent of the Python builders.
-

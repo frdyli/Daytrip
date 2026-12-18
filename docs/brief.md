@@ -1,34 +1,32 @@
-# Daytrip interaction brief
+# Daytrip · product and milestones
 
-A personal, open canvas of pocket electronics and keepsakes. You can take care of something in one tap, wander for a while and find your way back from anywhere.
+Daytrip is a single-person food and everyday planning app for adults. It opens on the selected day. The original Blender collection lives under **Explore desk**. All core tasks are available with ordinary controls, including when 3D and motion are disabled.
 
-## Composition
+## Milestones
 
-The first view gives the clock the most visual weight. A gingham journal, a flip phone, headphones and a sticker-covered disc surround it. Ten more items sit beyond the opening view. Their annotations move with them. The navigation controls, menu and support buttons stay still. Use the space between items to make dragging feel natural.
+| Milestone | Available | Limits |
+| --- | --- | --- |
+| M2 · One day | One event stream, local dates, new Today screen, quick food notes, shared week and month navigation, saved plans and logbook. Existing v1 and v2 data can migrate. | Calendar marks show presence by type. No scores or weight trend. |
+| M4 · Food | Local ingredient lookup, editable menu examples, Monte Carlo ranges for three nutrients, correction history, experimental question selection, comparison lab, food imports, on-device photo label and barcode reading. | Small static reference set. No meal-image recognition or remote API. Portions in evaluation are synthetic. |
+| M4b · Plans and journal | Weekly menu by slot, grocery grouping, scale and swap, movement and rest options with feedback, body and sleep check-ins, typed and ink pages, optional photos, voice, stickers and links. | Body notes remain qualitative. There are no calorie budgets, weight-loss targets, exercise offsets, automated progression or expenditure estimates. Physical Pencil validation remains open. |
+| M10 · Native prototype | Capacitor project generator, Swift bridge for reviewing workouts and sleep and writing one confirmed sleep interval, local reminder, separate WidgetKit source. | Needs Xcode, signing, a widget extension target, permission tests and a review of storage on a real device. No steps, weight, background sync, or store distribution. |
 
-Draw the objects from original Blender geometry. Use the same softbox rig, charcoal print, brushed metal, rose plastic, ivory and powder blue across the collection. Porcelain, dusk and charcoal backgrounds respond to local time or an explicit choice. Use Fraunces for editorial headings, DM Sans for controls and monospace for time and technical data. All important labels have text equivalents.
+## Everyday paths
 
-## Flows
-
-| Intent | Route |
+| Intent | Path |
 | --- | --- |
-| Pick a day | Date → Month → Select a day → Day details |
-| Write or decorate | Journal → Open journal → Paper → Stickers, Photo or Voice → Save page |
-| Speak | Flip open → Centre key → Centre key again → Preview → Keep voice note |
-| Find a next step | Assistant → Open next, Focus or Add to plan |
-| Cook from the pantry | Meals → Pantry → Save & find ideas → Plan this → Save idea |
-| Visit a friend | Companion → Choose a pet → Name → Play together → Keep companion |
-| Make a plan | Clock → My day → Add a stop → Edit to reorder |
-| Keep something to try | Meals → Date → Add a meal idea → Keep in jar |
-| Record a moment | Record → Category → Optional details → Save check-in → Logbook |
-| Get immediate support | Any view → Support, Grounding or Low energy |
-| Find something to do | Explore → Object → Close → Return to the previous view |
-| Listen or create | Cassette → Toggle beats → Play loop, or CD → Decorate → Use as journal cover |
-| Get back | Centre, Daytrip logo, Home key or 0 |
-| Choose what to keep | Menu → Settings → Save on this device or Backup & restore |
+| Start quickly | Confirm adult status → Today → type a note → Add. Choose Settings → Save on this device before reloading if you want to keep the session. |
+| Record a planned meal | Today → On the menu → plus. The saved moment appears immediately in Food, Your day and Calendar. |
+| Look at a recipe | Food → enter a name → choose an optional match → review ingredients and provenance. Show ranges is opt-in. Skipping the correction is always possible. |
+| Prepare a week | Food → Plan the week → choose preference and slot → swap individual ideas → Add week to plan → Add missing groceries. Open the pantry to check off items. |
+| Eat out | Food → Menu helper → paste menu names → select ingredients and preferences → compare. Confirm preparation and dietary requirements with the venue. |
+| Exchange recommendations | Our table → Make a card → review it → Share card. Friends can paste it in Receive card and edit before saving. No contact list or public timeline. |
+| Plan movement | Move & Body → choose intention, time and equipment → Add to plan. Feedback is optional and uses this activity alone. Rest can be logged directly. |
+| Journal | Journal → Open journal → choose a date → link an entry → type, draw, add photos or choose a sticker → Save page. Use the page arrows to turn pages. |
+| Need a break | Support, Grounding and Low energy remain available. Logbook can pause history review. Plans stay accessible. |
 
-## Constraints
+## Art and interaction
 
-Support is available without a profile, a completed plan, a note or sound. Check-ins use plain language. A menu idea never silently becomes an eating record. Play and collectibles do not depend on food, body measurements, exercise or repeated visits. The learning lab is isolated from personal records. Review pauses affect history and fictional previews, while meal plans and postcards remain available.
+Fraunces headings, DM Sans controls, quiet paper surfaces and silver, ceramic and rose accents carry between the day and the desk. The plate opens a rotatable model. The gym bag leads to movement, and the basket opens the food library. Use the clock, date, arrow keys, gestures or the command palette to travel the open desk. A pet never loses health, affection or artwork. Progress and play do not depend on food choices, body changes, workouts or consecutive days.
 
-All destinations are searchable and keyboard accessible. Reduced motion and Lightweight skip camera flights. A selected object becomes a rotatable Blender mesh beside its controls or above them on a phone. Calendar and the open journal use the full reading area. The cover opens onto editable paper and the lower page number accepts a sideways swipe. The organizer’s digital readout and buttons remain live above its pre-rendered surface.
+The systems lab distinguishes the deployed local store and rendering code from hypothetical cloud architecture. The food lab presents implemented retrieval and simulation separately from synthetic test cases. The only inputs from saved notes used by the food lab are structured answers to the optional ingredient question. No personal entries train the navigation game or the documentation search.

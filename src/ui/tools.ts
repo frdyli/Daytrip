@@ -73,7 +73,7 @@ export function cover(){
  }
  return n
 }
-export function log(i:number,initial:string[]=[],prefill='',inline?:{body:HTMLDivElement;close:()=>void;back?:string}){
+export function log(i:number,initial:string[]=[],prefill='',inline?:{body:HTMLDivElement;close:()=>void;back?:string;ref?:string}){
  const when=dateStamp()
  const journal=i===6,extra=[0,1,2,5].includes(i)
  const {body,close}=inline??panel(journal?'Journal':i===5?'Body & weight':names[i]+' check-in')
@@ -92,7 +92,7 @@ export function log(i:number,initial:string[]=[],prefill='',inline?:{body:HTMLDi
  for(const field of [mood,urges,helped])if(field)body.append(field.node)
  if(i!==0)body.append(note)
  const save=primary(journal?'Keep this note':'Save check-in',async()=>{
-  const e={t:when,key:day(new Date(when)),type:names[i]||'Journal',tags:kind?.get()??[],mood:i===1?kind!.get():mood?.get()??[],urges:urges?.get()??[],helped:helped?.get()??[],note:note.value.trim()}
+  const e={...(inline?.ref?{ref:inline.ref}:{}),t:when,key:day(new Date(when)),type:names[i]||'Journal',tags:kind?.get()??[],mood:i===1?kind!.get():mood?.get()??[],urges:urges?.get()??[],helped:helped?.get()??[],note:note.value.trim()}
   if(e.urges.includes('No urge')&&e.urges.length>1)return say('Choose “No urge” alone, or remove it.')
   if(![...e.tags,...e.mood,...e.urges,...e.helped,e.note].some(Boolean))return say('Pick a feeling or add a note first.')
   save.disabled=true
@@ -156,7 +156,7 @@ tools.book=()=>{
   for(const {e,i} of list.slice(count,count+15)){
    count++
    const tags=[...new Set([...e.tags,...e.mood,...e.urges])]
-   timeline.append(div('paper',mono(new Date(e.t).toLocaleString()),h(e.type),p(tags.join(' · ')),p(e.note),p(e.helped.length?'Helped · '+e.helped.join(', '):''),...(e.type==='Journal'?[btn('Open page',()=>{ui.pageAt(e.t);open('journal')})]:[]),btn('Delete note',()=>removeItem('entries',i,seq,()=>{close();open('book')}))))
+   timeline.append(div('paper',mono(db.data.options?.mode==='hidden'?new Date(e.t).toLocaleDateString():new Date(e.t).toLocaleString()),h(e.type),p(tags.join(' · ')),p(e.note),p(e.helped.length?'Helped · '+e.helped.join(', '):''),...(e.type==='Journal'?[btn('Open page',()=>{ui.pageAt(e.t);open('journal')})]:[]),btn('Delete note',()=>removeItem('entries',i,seq,()=>{close();open('book')}))))
   }
   if(!list.length)timeline.append(p('No matching notes.'))
   more.hidden=count>=list.length
