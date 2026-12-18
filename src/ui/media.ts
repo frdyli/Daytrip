@@ -46,7 +46,7 @@ export function voice(owner:HTMLDialogElement,done:(data:string)=>void,status:(l
  owner.addEventListener('close',cleanup,{once:true})
  owner.addEventListener('suspend',stop)
  async function toggle(){
-  if(getting||dead)return
+  if(getting||dead||!owner.open)return
   if(recorder)return stop()
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){status('');return say('Voice capture is unavailable here. You can still type a note.')}
   getting=true;status('Waiting for microphone…')

@@ -9,14 +9,18 @@ import {btn,el,div,p,h,mono,row,pic,say,textBox,slider} from './kit.ts'
 const slots=['Anytime','Breakfast','Lunch','Dinner','Snack']
 export function mealPlanner(suggestion=''){
  const {body,d}=panel('Meal planner')
+ let editing=false
  const viewing=selected()
  viewing.setHours(12,0,0,0)
  function draw(){
+  editing=false
   const seq=db.frame.seq,list=(db.data.meals??[]).slice(),date=day(viewing)
   const change=(offset:number)=>{viewing.setDate(viewing.getDate()+offset);select(viewing);draw()}
   const dateLabel=viewing.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})
   const edit=(index=-1,idea='')=>{
-   const form=panel(index<0?'Add a meal idea':'Edit meal idea')
+   editing=true
+   body.replaceChildren(btn('Back to meal planner',draw,'backrecord',icon('left',16),'Meal planner'),h(index<0?'Add a meal idea':'Edit meal idea'))
+   body.scrollTop=0
    const title=textBox('What sounds good?',list[index]?.text??idea,true)
    title.maxLength=300
    let slot=list[index]?.slot??slots[0]
@@ -28,15 +32,15 @@ export function mealPlanner(suggestion=''){
     }))
    }
    select()
-   const write=async()=>{await set('meals',list,'meals',seq);form.close();draw()}
-   form.body.append(mono(dateLabel),title,options,primary('Save idea',async()=>{
+   const write=async()=>{await set('meals',list,'meals',seq);draw()}
+   body.append(mono(dateLabel),title,options,primary('Save idea',async()=>{
     const text=title.value.trim()
     if(!text)return say('Write something to keep.')
     const meal={date,text,slot}
     if(index<0)list.push(meal);else list[index]=meal
     await write()
    }))
-   if(index>=0)form.body.append(btn('Remove idea',async()=>{list.splice(index,1);await write()}))
+   if(index>=0)body.append(btn('Remove idea',async()=>{list.splice(index,1);await write()}))
    title.focus()
   }
   const dates=div('dates',btn('Previous day',()=>change(-1),'',icon('left',17)),btn('Show today',()=>{viewing.setTime(Date.now());select(viewing);draw()},'',date===day()?'Today · '+dateLabel:dateLabel),btn('Next day',()=>change(1),'',icon('right',17)))
@@ -51,13 +55,13 @@ export function mealPlanner(suggestion=''){
   if(!entries.length)body.append(div('empty',pic(objectPath('calendar')),p('Somewhere to put ideas for this day. Change your mind as often as you like.')))
   for(const m of entries){
    const actions=row(btn('Edit',()=>edit(m.i)),btn('Keep in jar',async()=>{await keep(m.text);draw()}))
-   actions.append(btn('Record this',()=>log(0,m.slot==='Anytime'?[]:[m.slot==='Snack'?'Snack':'Meal'],m.text)))
+   actions.append(btn('Record this',()=>{editing=true;log(0,m.slot==='Anytime'?[]:[m.slot==='Snack'?'Snack':'Meal'],m.text,{body,close:draw,back:'Back to meal planner'})}))
    body.append(div('paper',mono(m.slot),p(m.text),actions))
   }
-  body.append(primary('Add a meal idea',()=>edit()),row(btn('Pick from jar',()=>jar(s=>{draw();edit(-1,s)})),btn('Food check-in',()=>log(0))),el('small','','Ideas stay separate from your log. You choose what to record.'))
+  body.append(primary('Add a meal idea',()=>edit()),row(btn('Pick from jar',()=>jar(s=>{draw();edit(-1,s)})),btn('Food check-in',()=>{editing=true;log(0,[],'',{body,close:draw,back:'Back to meal planner'})})),el('small','','Ideas stay separate from your log. You choose what to record.'))
   if(suggestion){edit(-1,suggestion);suggestion=''}
  }
- d.addEventListener('resume',()=>{viewing.setTime(selected().getTime());draw()})
+ d.addEventListener('resume',()=>{if(editing&&key()===day(viewing))return;viewing.setTime(selected().getTime());draw()})
  draw()
 }
 tools.meals=()=>mealPlanner()

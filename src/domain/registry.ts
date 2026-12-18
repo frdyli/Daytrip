@@ -13,7 +13,7 @@ export const features=[
  mod('assistant','Day assistant','Today','i','routes','Choose your next task, plan tomorrow and find meal ideas.'),
  mod('pets','Companions','Play','v','pet','Adopt a puppy, bunny or bear and play together.'),
  mod('pantry','Pantry','Today','r','pantry','Suggest meals from ingredients and build a shopping list.'),
- mod('quick','Record','Today','q','entries','Quick log · Food, mood, movement, water, sleep, body and notes.'),
+ mod('quick','Record','Today','q','entries','Quick log · Food, mood, movement, water, sleep, body and notes.',['microphone']),
  mod('book','Logbook','Today','b','entries','Review, pause or delete entries.'),
  mod('meals','Meal planner','Today','m','meals','Make a menu for the week, collect ideas or start a food note.'),
  mod('journal','Journal','Today','j','entries','Turn pages, write, add photos, stickers and voice notes.',['microphone','file']),

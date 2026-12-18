@@ -10,10 +10,10 @@ const choices=['Bunny','Puppy','Bear']
 const companion=()=>db.data.pet??{kind:'bunny',name:'Mochi',follow:true,bow:true}
 export function placeCompanion(main:HTMLElement){
  const sprite=pic(''),tag=el('span','petname')
- let last=0
+ let last=0,home=0
  const friend=btn('Companions',()=>tools.pets(),'companion',sprite,tag)
  main.append(friend)
- function reset(){friend.style.translate='0px 0px'}
+ function reset(){clearTimeout(home);friend.style.translate='0px 0px'}
  function paint(){
   const pet=companion()
   const src=objectPath(pet.kind)
@@ -38,7 +38,21 @@ export function placeCompanion(main:HTMLElement){
   }
  })
  main.addEventListener('pointerdown',e=>{if(!(e.target as Element).closest('.companion'))reset()})
- main.addEventListener('pointerleave',reset)
+ let touch:{x:number;y:number}|undefined
+ main.addEventListener('pointerdown',e=>{
+  touch=e.pointerType==='touch'&&!(e.target as Element).closest('button,.object,header,footer')?{x:e.clientX,y:e.clientY}:undefined
+ })
+ main.addEventListener('pointerup',e=>{
+  if(!touch||Math.hypot(touch.x-e.clientX,touch.y-e.clientY)>8||!companion().follow||still()||!friend.offsetWidth)return
+  touch=undefined
+  const w=friend.offsetWidth,h=friend.offsetHeight
+  const x=Math.max(w/2,Math.min(main.clientWidth-w/2,e.clientX))
+  const y=Math.max(90+h/2,Math.min(main.clientHeight-h/2-145,e.clientY))
+  if([[-.42,0],[.42,0],[0,-.4],[0,.4],[0,0]].some(([a,b])=>document.elementFromPoint(x+w*a,y+h*b)?.closest('button,.object,.how')))return
+  friend.style.translate=(x-w/2-friend.offsetLeft)+'px '+(y-h/2-friend.offsetTop)+'px'
+  home=window.setTimeout(reset,4600)
+ })
+ main.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')reset()})
  window.addEventListener('resize',reset)
  paint();return paint
 }
@@ -62,15 +76,15 @@ tools.pets=()=>{
   send(d,'play');tone(590,.24);tone(813,.43,.15)
   text.textContent=(name.value.trim()||'Mochi')+' did a little twirl. ✧'
  }
- const follow=btn('Follow my pointer',()=>{pet.follow=!pet.follow;follow.setAttribute('aria-pressed',String(pet.follow))},'chip')
+ const follow=btn('Follow me',()=>{pet.follow=!pet.follow;follow.setAttribute('aria-pressed',String(pet.follow))},'chip')
  follow.setAttribute('aria-pressed',String(pet.follow))
  const ribbon=btn('Wear a bow',()=>{pet.bow=!pet.bow;ribbon.setAttribute('aria-pressed',String(pet.bow));d.dataset.bow=pet.bow?'on':'off';send(d,'refresh')},'chip')
  ribbon.setAttribute('aria-pressed',String(pet.bow))
  d.addEventListener('device',play)
  draw()
- body.append(text,choose,name,row(follow,ribbon),row(btn('Play together',play),btn('Nap',()=>{text.textContent=(name.value.trim()||'Mochi')+' is taking a cosy nap.';pet.follow=false;follow.setAttribute('aria-pressed','false')})),
+ body.append(text,choose,name,row(follow,ribbon),row(btn('Play together',play),btn('Nap',()=>{text.textContent=(name.value.trim()||'Mochi')+' is taking a cosy nap.';send(d,'nap');pet.follow=false;follow.setAttribute('aria-pressed','false')})),
  primary('Keep companion',async()=>{
   const value:NonNullable<Data['pet']>={...pet,name:name.value.trim()||'Mochi'}
   await set('pet',value,'pets');d.close();say(value.name+' is on your desk.')
- }),el('small','','Following works with a mouse. On touchscreens your friend stays by the desk controls. Your pet is always okay when you come back.'),h('A little help'),row(shortcut('assistant'),shortcut('pantry')))
+ }),el('small','','Move your mouse or tap an open spot on the desk to call your friend over. With reduced motion they stay put. Your pet is always okay when you come back.'),h('A little help'),row(shortcut('assistant'),shortcut('pantry')))
 }

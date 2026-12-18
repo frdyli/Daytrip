@@ -43,22 +43,22 @@ function listPlan(redraw:()=>void){
  return n
 }
 function recap(){
- const el=div('dayrecap')
+ const summary=div('dayrecap')
  const meals=(db.data.meals??[]).filter(m=>m.date===key())
- if(meals.length)el.append(h('On the menu'),...meals.map(m=>btn('Edit '+m.text,()=>open('meals'),'agenda',mono(m.slot),m.text)))
+ if(meals.length)summary.append(h('On the menu'),...meals.map(m=>btn('Edit '+m.text,()=>open('meals'),'agenda',mono(m.slot),m.text)))
  const notes=entries().slice().sort((a,b)=>a.t-b.t)
- if(notes.length)el.append(h('Moments'),...notes.map(e=>btn('Read '+e.type,()=>{
+ if(notes.length)summary.append(h('Moments'),...notes.map(e=>btn('Read '+e.type,()=>{
   if(e.type==='Journal'){ui.pageAt(e.t);open('journal')}else open('book')
- },'agenda',mono(new Date(e.t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})),e.type,document.createTextNode(e.note.slice(0,50)||e.tags.join(' · ')||(e.page?.voice?'Voice note':'')))))
- if(!meals.length&&!notes.length&&!readingPaused())el.append(p('Plans, check-ins and journal pages for this date will appear here.'))
- return el
+ },'agenda',mono(new Date(e.t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})),div('moment',el('strong','',e.type),document.createTextNode(e.note.slice(0,50)||e.tags.join(' · ')||(e.page?.voice?'Voice note':e.page?.photo?'Photo':e.page?.stamps.length?'Stickers':''))))))
+ if(!meals.length&&!notes.length&&!readingPaused())summary.append(p('Plans, check-ins and journal pages for this date will appear here.'))
+ return summary
 }
 tools.day=async()=>{
  await rollover()
  const {body,d}=panel('My day')
  function draw(){
   body.replaceChildren(dateControls(draw),h(key()===day()?(db.data.name?'Hello, '+db.data.name:'Today’s route'):'My plan'),listPlan(draw),
-  row(shortcut('quick'),shortcut('journal'),shortcut('meals'),shortcut('book')),recap())
+  row(shortcut('quick'),shortcut('journal'),shortcut('meals'),shortcut('book')),row(shortcut('assistant'),shortcut('pantry')),recap())
  }
  d.addEventListener('resume',draw);d.addEventListener('device',()=>open('calendar'));draw()
 }
@@ -94,7 +94,7 @@ tools.assistant=async()=>{
   if(unfinished.length)body.append(h('Bring forward from the day before?'),...unfinished.map(t=>btn('Add '+t[0],()=>add(t[0]),'agenda',icon('plus',16),t[0])))
   body.append(h('From your pantry'))
   if(ideas.length)body.append(btn(ideas[0].title,()=>mealPlanner(ideas[0].title)))
-  body.append(row(shortcut('pantry'),shortcut('meals'),shortcut('journal')),el('small','','Suggestions use your plan and pantry on this device. Reminders appear inside Daytrip.'))
+  body.append(row(shortcut('pantry'),shortcut('meals'),shortcut('journal')),row(shortcut('pets'),shortcut('blueprint')),el('small','','Suggestions use your plan and pantry on this device. Reminders appear inside Daytrip.'))
  }
  d.addEventListener('resume',draw);draw()
 }

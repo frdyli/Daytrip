@@ -61,7 +61,7 @@ tools.ground=()=>{
 }
 tools.help=()=>{
  const {body}=panel('How to explore')
- body.append(h('Start anywhere'),p('Drag the canvas or scroll in any direction. Pinch or Shift-scroll to zoom. Tap Explore or press E to see every object. Tap Centre or press 0 to come back. Select any object and drag it to turn it over. Press the phone’s centre key to start or stop a voice note. Open the journal cover to turn pages. Tap the date for your calendar. The little side switch changes its colour.'),
+ body.append(h('Start anywhere'),p('Drag the canvas or scroll in any direction. Pinch or Shift-scroll to zoom. Tap Explore or press E to see every object. Tap Centre or press 0 to come back. Select any object and drag it to turn it over. Press the phone’s centre key to start or stop a voice note. Open the journal cover and swipe the page number or use the arrows. Tap the date for your calendar. The organizer’s side switch changes its colour. The star opens your day assistant.'),
  p('Open Menu or press ⌘ / Ctrl + K to find a tool. Use Tab and Enter, arrow keys to travel and Esc to leave a window. Add Alt to the support shortcuts while typing.'),div('keymap',...features.filter(f=>f.command).map(f=>el('span','',el('kbd','',f.command.toUpperCase()),' '+f.label))),status(),shortcut('settings'))
 }
 const paused=()=>db.data.until>Date.now()
@@ -88,12 +88,12 @@ export function cover(){
  }
  return n
 }
-export function log(i:number,initial:string[]=[],prefill='',inline?:{body:HTMLDivElement;close:()=>void}){
+export function log(i:number,initial:string[]=[],prefill='',inline?:{body:HTMLDivElement;close:()=>void;back?:string}){
  const when=dateStamp()
  const journal=i===6,extra=[0,1,2,5].includes(i)
  const {body,close}=inline??panel(journal?'Journal':i===5?'Body & weight':names[i]+' check-in')
  if(inline){
-  body.replaceChildren(btn('Back to record menu',close,'backrecord',icon('left',16),names[i]+' check-in'))
+  body.replaceChildren(btn(inline.back??'Back to record menu',close,'backrecord',icon('left',16),names[i]+' check-in'))
   body.scrollTop=0
  }
  body.append(mono(dateName()))
@@ -117,7 +117,7 @@ export function log(i:number,initial:string[]=[],prefill='',inline?:{body:HTMLDi
   else if(e.urges.some(x=>x!=='No urge')||e.tags.some(t=>['I’m restricting','I feel driven to exercise','I felt out of control'].includes(t)))open('support')
   else say(db.saved?'Saved in this browser':'Kept for this session')
  })
- if(i===0)body.append(status(),save,shortcut('meals'))
+ if(i===0)body.append(status(),save,...(inline?.back?[]:[shortcut('meals')]))
  else body.append(status(),save)
  if([0,5].includes(i))body.append(shortcut(i===0?'scan':'graph'))
 }

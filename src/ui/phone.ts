@@ -19,7 +19,7 @@ function phone(mood=false){
   else{if(clip)screen('Play back');else menu()}
  })
  function record(){
-  if(clip)return review()
+  if(clip)return
   if(!mic.busy()){
    stamp=dateStamp();dayKey=key();onMenu=false
    send(d,'open')
@@ -59,7 +59,7 @@ function phone(mood=false){
   body.scrollTop=0
  }
  function press(k:number){
-  if(clip)return review()
+  if(clip)return
   if(mic.busy()){if([20,21,25,26].includes(k))mic.stop();return}
   if(k>=10&&k<=15)return form(k-10)
   if(k===16)return open('journal')

@@ -9,7 +9,14 @@ import {send} from './studio.ts'
 import {day} from '../storage/store.ts'
 
 let requested:number|undefined
-ui.pageAt=t=>{requested=t;select(new Date(t))}
+ui.pageAt=t=>{
+ requested=t
+ const chosen=db.data.entries.find(e=>e.t===t)?.key
+ if(!chosen){select(new Date(t));return}
+ const [year,month,day]=chosen.split('-').map(Number)
+ const onDate=new Date(year,month-1,day,12)
+ select(Number.isFinite(onDate.getTime())?onDate:new Date(t))
+}
 type Page=NonNullable<Entry['page']>
 const blank=():Page=>({stamps:[]})
 const drafts=new Map<string,{page:Page;text:string;index:number;source:number}>()
@@ -174,18 +181,33 @@ tools.journal=()=>{
   message.setAttribute('role','status')
   saveButton=primary('Save page',save)
   const previous=btn('Previous page',()=>index?flip(index-1):moveDay(after(date(),-1)),'',icon('left',17))
-  const next=btn('Next page',()=>index<pages.length?flip(index+1):moveDay(after(date(),1)),'',icon('right',17))
+  const next=btn('Next page',()=>index+1<pages.length?flip(index+1):moveDay(after(date(),1)),'',icon('right',17))
   const pager=div('pager',previous,mono('Page '+(index+1)+' / '+Math.max(index+1,pages.length)),next,btn('New page',async()=>{
    if(!free())return
    if(!dirty&&!current){text.focus();return}
    if(dirty&&!await save())return
    turn(()=>{load(pages.length);draw()})
   },'newpage',icon('plus',14),'Page'))
+  // A sideways swipe on the lower margin turns pages without taking over writing or sticker gestures.
+  let finger:PointerEvent|undefined
+  pager.onpointerdown=e=>{if(!(e.target as HTMLElement).closest('button')){finger=e;pager.setPointerCapture(e.pointerId)}}
+  pager.onpointercancel=()=>{finger=undefined}
+  pager.onpointerup=e=>{
+   if(!finger||finger.pointerId!==e.pointerId)return
+   const dx=e.clientX-finger.clientX,dy=e.clientY-finger.clientY;finger=undefined
+   if(Math.abs(dx)>34&&Math.abs(dy)<Math.abs(dx)*.55)(dx<0?next:previous).click()
+  }
+  pager.title='Swipe the page number to turn the page'
   paper.append(dates,surface,media,options,stickerTray,div('journaltools',toggle,btn('Add photo',()=>input.click(),'bookkey',icon('today',16),'Photo'),input,recButton,saveButton),pager,message)
   const spread=div('spread',left,paper)
   body.replaceChildren(div('bookback',btn('Close cover',showCover,'',icon('book',17),'Cover'),btn('Journal calendar',()=>open('calendar'),'',icon('today',16),'Calendar'),btn('Save settings',()=>open('settings'),'',db.saved?'Saved locally':'Keep on device')),spread)
  }
  d.addEventListener('device',()=>draw())
+ d.addEventListener('keydown',e=>{
+  if(!writing||!['PageUp','PageDown'].includes(e.key)||(e.target as Element).matches('input,textarea'))return
+  e.preventDefault()
+  body.querySelector<HTMLButtonElement>(e.key==='PageUp'?'.pager button:first-child':'.pager button:nth-of-type(2)')?.click()
+ })
  d.addEventListener('suspend',sync)
  d.addEventListener('resume',()=>{
   if(key()!==dateKey||!readable()){sync();resumePage();if(writing)draw();else showCover()}

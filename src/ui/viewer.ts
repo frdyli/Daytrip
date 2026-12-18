@@ -86,6 +86,7 @@ export function mountViewer(host:HTMLElement,name:string,owner:HTMLDialogElement
   if(s==='open'&&(!phone||target))phone?hinge(0):bookOpen()
   if(s==='close')hinge(book?0:pi)
   if(s==='play')animate(930,t=>{state.yaw=start+2*pi*t;state.pitch=tilt-.41*Math.sin(t*pi)})
+  if(s==='nap')animate(780,t=>{state.yaw=start+.3*t;state.pitch=tilt+.43*t})
   if(s==='refresh')paint()
  }
  owner.addEventListener('pose',command)
@@ -101,7 +102,7 @@ export function mountViewer(host:HTMLElement,name:string,owner:HTMLDialogElement
   state.pitch=baseY+(e.clientY-sy)*.012
   paint()
  }
- box.onpointerup=box.onpointercancel=()=>{down=false}
+ box.onpointerup=box.onpointercancel=()=>{down=false;setTimeout(()=>{if(!down)drag=false},0)}
  box.onclick=e=>{
   if(drag||(e.target as Element).closest('button'))return
   if(phone&&target)hinge(0)

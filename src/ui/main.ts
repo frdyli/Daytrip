@@ -53,7 +53,8 @@ const theme=btn('Change theme',async()=>{
  await db.commit({type:'set',key:'light',value:mode},'settings')
 },'utility')
 const menuKey=btn('Menu',menu,'menukey','Menu',icon('menu',18))
-const top=el('header','',el('h1','',logo),homeDate(),div('utils',music,theme,menuKey))
+const assistantKey=btn('Day assistant',()=>open('assistant'),'assistantkey',icon('star',17),el('span','','Assistant'))
+const top=el('header','',el('h1','',logo),homeDate(),div('utils',assistantKey,music,theme,menuKey))
 const pins=div('pins')
 const dock=el('nav','dock')
 dock.setAttribute('aria-label','Daily tools')
@@ -83,7 +84,7 @@ const items=[
  item('mail','letter','Letters',-.781,.282,1.04,-.781,.219),
  item('passport','camera','Passport',-.394,.758,1.02),
  item('paint','pencils','Doodle',0,.765,.99),
- item('blueprint','laptop','Blueprint',.391,.753,1.055),
+ item('assistant','laptop','Assistant',.391,.753,1.055),
  item('arcade','game','Star ferry',.765,.28,1.01,.765,.232),
  item('radio','stereo','Radio',.77,-.29,1.1,.77,-.245),
  item('tape','tape','Loop studio',.399,-.751,.998),
