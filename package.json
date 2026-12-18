@@ -1,9 +1,27 @@
 {
- "name":"daytrip-pocket",
- "version":"2.0.0",
- "private":true,
- "type":"module",
- "engines":{"node":">=24"},
- "scripts":{"build":"node scripts/build.mjs","check":"tsc && node scripts/check.mjs","test":"npm run check && node --test tests/*.test.mjs && npm run build","start":"node scripts/serve.mjs","browser":"node tests/browser.mjs"},
- "devDependencies":{"typescript":"5.9.3","axe-core":"4.10.3","fake-indexeddb":"6.0.1","fast-check":"4.3.0","playwright-core":"1.55.1"}
+  "name": "daytrip-pocket",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "tsc && node scripts/check.mjs",
+    "test": "npm run check && node --test tests/*.test.mjs && npm run build",
+    "start": "node scripts/serve.mjs",
+    "browser": "node tests/browser.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "axe-core": "4.10.3",
+    "fake-indexeddb": "6.0.1",
+    "fast-check": "4.3.0",
+    "playwright-core": "1.55.1",
+    "@tesseract.js-data/eng": "1.0.0",
+    "tesseract.js": "6.0.1",
+    "tesseract.js-core": "6.0.0",
+    "@zxing/library": "0.21.3"
+  }
 }
