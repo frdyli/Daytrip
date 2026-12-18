@@ -284,7 +284,7 @@ function storage(){
   try{data=await unpack(f,pass.value)}catch{return say('Check the passphrase and backup file. Nothing changed.')}
   const seq=db.frame.seq,restored={...data,until:Math.max(data.until,db.data.until)}
   ask('Replace this session?',data.cards.length+' postcards and '+data.entries.length+' entries will replace your data and undo history. Your save mode stays the same.','Restore',async()=>{
-   await db.replace(restored,db.saved,seq);close();say('Backup restored.')
+   await db.replace(restored,db.saved,seq);ui.eraseDrafts();document.querySelectorAll('dialog').forEach(d=>d.close());close();say('Backup restored.')
   })
  }))
 }
@@ -311,7 +311,7 @@ function settings(){
   btn('Choose quick logs',hidden),h('Tools'),row(...features.filter(f=>['help','passport','radio','blueprint','pets','assistant','pantry'].includes(f.id)).map(f=>shortcut(f.id))),
   p('Daytrip is not medical care or emergency response. Local saves are readable by anyone with access to this browser profile. Your phone and laptop have separate saves.'),
   btn('Erase everything',()=>ask('Erase everything?','Remove all Daytrip data from this browser, including postcards and preferences. You can’t undo this.','Erase all data',async()=>{
-   await db.replace(seed(day()),false,seq,true);reset();waves(false);sound.on=false;ui.home();ui.refresh()
+   await db.replace(seed(day()),false,seq,true);ui.eraseDrafts();reset();waves(false);sound.on=false;ui.home();ui.refresh()
    document.querySelectorAll('dialog').forEach(n=>n.close());close();say('Session reset')
   })))
  }
@@ -323,6 +323,7 @@ export function observe(){
  let generation=db.generation
  db.onChange=()=>{
   if(generation&&generation!==db.generation){
+   ui.eraseDrafts()
    document.querySelectorAll('dialog').forEach(d=>d.close());reset()
   }
   generation=db.generation

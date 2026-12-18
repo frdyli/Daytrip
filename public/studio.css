@@ -3,7 +3,7 @@
 .datebar{position:absolute;left:50%;translate:-50% 0;gap:0}
 .datebar button{height:42px;border-radius:26px;color:var(--ink);font-size:14px;font-weight:bold}
 .datechip{padding:0 12px}.datearrow{width:40px}.datebar button:hover,.mini:hover,.homekey:hover{background:var(--glass)}
-main:has(.centrekey:not([hidden])) .datebar{visibility:hidden}
+main:has(.centrekey:not([hidden])) .datebar{display:none}
 .companion{position:absolute;left:6.6%;top:46%;width:clamp(74px,7.1vw,112px);transition:translate 1.25s cubic-bezier(.21,.7,.22,1);z-index:3}
 .companion img{filter:drop-shadow(0 8px 7px #37263525);transition:rotate .4s}
 .companion:hover img{rotate:-9deg}
@@ -220,4 +220,3 @@ audio{width:100%;height:43px;max-width:100%}
 @media(max-width:430px){.work .journaltools .bookkey svg{display:none}.work .bookback button svg{display:none}}
 @media(max-height:720px){.writingSurface{min-height:218px}.leftSheet{padding-block:10px}.sheet{padding-block:6px;gap:6px}}
 @media(prefers-reduced-motion:reduce){.viewport,.workspaceContent,.companion,.pageCurl{animation:none!important;transition:none!important}}
-

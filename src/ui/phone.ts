@@ -9,19 +9,19 @@ import {send} from './studio.ts'
 
 function phone(mood=false){
  const {body,d}=panel('Record','recordmenu')
- let clip='',note='',label='',stamp=dateStamp(),onMenu=true
+ let clip='',note='',stamp=dateStamp(),dayKey=key(),onMenu=true
  const output=el('output','voicestatus')
  output.setAttribute('aria-live','polite')
  const screen=(s:string)=>{d.dataset.screen=s;send(d,'refresh')}
  const mic=voice(d,s=>{clip=s;review()},s=>{
-  label=s;output.textContent=s
+  output.textContent=s
   if(s)screen(s.startsWith('Waiting')?'Allow mic':s.split(' · ')[1]+'   REC')
   else{if(clip)screen('Play back');else menu()}
  })
  function record(){
   if(clip)return review()
   if(!mic.busy()){
-   stamp=dateStamp();onMenu=false
+   stamp=dateStamp();dayKey=key();onMenu=false
    send(d,'open')
    body.replaceChildren(mono(dateName()),h('Voice note'),output,p('Up to 45 seconds. Listen before saving to your journal.'),primary('Stop recording',mic.stop))
   }
@@ -34,7 +34,7 @@ function phone(mood=false){
    if(!clip)return
    save.disabled=true
    try{
-    await db.commit({type:'note',entry:{type:'Journal',t:stamp,note,tags:[],helped:[],urges:[],mood:[],page:{stamps:[],voice:clip}}},'phone')
+    await db.commit({type:'note',entry:{type:'Journal',t:stamp,key:dayKey,note,tags:[],helped:[],urges:[],mood:[],page:{stamps:[],voice:clip}}},'phone')
     clip=note='';menu();say('Voice note kept in Journal')
    }finally{save.disabled=false}
   })
@@ -77,7 +77,7 @@ function phone(mood=false){
  })
  let showing=key()
  d.addEventListener('resume',()=>{if(!clip&&!mic.busy()&&(onMenu||showing!==key()))menu();showing=key()})
- d.addEventListener('close',()=>{clip=label=note=''})
+ d.addEventListener('close',()=>{clip=note=''})
  menu()
 }
 tools.quick=()=>phone()

@@ -13,11 +13,12 @@ ui.pageAt=t=>{requested=t;select(new Date(t))}
 type Page=NonNullable<Entry['page']>
 const blank=():Page=>({stamps:[]})
 const drafts=new Map<string,{page:Page;text:string;index:number;source:number}>()
-let generation=''
-export function clearDrafts(){drafts.clear();requested=undefined}
+let epoch=0
+ui.eraseDrafts=()=>{drafts.clear();requested=undefined;epoch++}
 tools.journal=()=>{
- if(generation!==db.generation){drafts.clear();generation=db.generation}
+ const initial=epoch
  const {body,d}=panel('Journal','diary')
+ if(!readingPaused())d.classList.add('review')
  let dateKey=key(),index=0,current:Entry|undefined,pages:Entry[]=[],loaded=0
  let writing=false,busy=false,value='',page=blank(),dirty=false,chosen=-1
  let message=el('span'),recButton=el('button'),saveButton=el('button')
@@ -27,11 +28,12 @@ tools.journal=()=>{
   message.textContent=s||'Clip ready to review'
  })
  function reload(){
+  if(!readingPaused())d.classList.add('review')
   pages=entries().filter(e=>e.type==='Journal').sort((a,b)=>a.t-b.t)
   dateKey=key()
  }
  function sync(){
-  if(dirty)drafts.set(dateKey,{page:structuredClone(page),text:value,index,source:current?.t??0})
+  if(initial===epoch&&dirty)drafts.set(dateKey,{page:structuredClone(page),text:value,index,source:current?.t??0})
  }
  function changed(){
   dirty=true;message.textContent='Draft · this tab'
@@ -47,7 +49,8 @@ tools.journal=()=>{
   const jump=requested;requested=undefined
   if(jump!==undefined)load(pages.findIndex(e=>e.t===jump))
   else if(draft){
-   load(draft.source?pages.findIndex(e=>e.t===draft.source):pages.length)
+   const from=pages.findIndex(e=>e.t===draft.source)
+   load(draft.source&&from>=0?from:pages.length)
    page=structuredClone(draft.page);value=draft.text;dirty=true
   }else load(Math.max(0,pages.length-1))
  }
@@ -189,7 +192,7 @@ tools.journal=()=>{
   else if(!writing)showCover()
   else if(!dirty){resumePage();draw()}
  })
- d.addEventListener('close',()=>{if(generation===db.generation)sync()})
+ d.addEventListener('close',()=>{sync()})
  const jump=requested!==undefined
  resumePage()
  if(jump)draw();else showCover()

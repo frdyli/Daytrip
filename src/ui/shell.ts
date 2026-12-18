@@ -9,7 +9,7 @@ export const restored=db.init().then(()=>{ready=true})
 export const pref=matchMedia('(prefers-reduced-motion: reduce)')
 export const still=()=>pref.matches||!!db.data.lite||!!(navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData
 export const tools:Record<string,()=>unknown>={}
-export const ui={pageAt:(_t:number)=>{},mount:(_d:HTMLDialogElement,_title:string)=>false,go:(_i:number)=>{},refresh:()=>{},home:()=>{},overview:()=>{},restore:()=>{},inFocus:false,worker:'Resting',trace:[] as string[],crash:()=>{},height:0,focus:''}
+export const ui={eraseDrafts:()=>{},pageAt:(_t:number)=>{},mount:(_d:HTMLDialogElement,_title:string)=>false,go:(_i:number)=>{},refresh:()=>{},home:()=>{},overview:()=>{},restore:()=>{},inFocus:false,worker:'Resting',trace:[] as string[],crash:()=>{},height:0,focus:''}
 export function open(id:string){
  if(id==='menu')return menu()
  if(id==='home'){ui.home();return}

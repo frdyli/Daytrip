@@ -148,7 +148,9 @@ async function check(width,height){
  p.on('console',s=>{if(s.text().includes('3D unavailable'))console.log(s.text())})
  p.on('pageerror',e=>{console.log(e);errors.push(e.message)})
  p.on('request',q=>{if(!/^(http:\/\/127.0.0.1:8040\/|data:|blob:)/.test(q.url()))errors.push('Unexpected request')})
- const snap=async name=>{await p.evaluate(()=>document.fonts.ready);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow')
+ const snap=async name=>{await p.evaluate(()=>document.fonts.ready)
+  if(name!=='error')await p.waitForFunction(()=>![...document.querySelectorAll('dialog.work[open] .modelzone[data-mode="loading"]')].some(n=>n.offsetWidth))
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow')
   const data=await p.screenshot({path:'captures/'+width+'-'+name+'.jpg',quality:90,timeout:20000})
   assert.ok(data.length>7500,'blank image')
   if(name==='start')assert.ok(await p.locator('.display').evaluate(n=>{const b=n.getBoundingClientRect(),r=document.querySelector('.dock').getBoundingClientRect();return b.top>0&&b.bottom<r.top&&b.left>=0&&b.right<innerWidth}),'Screen overlap')}
@@ -222,5 +224,38 @@ async function check(width,height){
  }catch(e){console.log('FAIL '+width,e.message);errors.push(width+' smoke');await snap('error')}
  finally{await p.close()}
 }
-try{await Promise.all([check(1366,820),check(390,844)]);await verify();await layout()}finally{await browser.close()}
+async function voiceTest(){
+ const ctx=await browser.newContext({viewport:{width:410,height:860},timezoneId:'Asia/Singapore',reducedMotion:'reduce',permissions:['microphone']})
+ const page=await ctx.newPage()
+ page.setDefaultTimeout(10500)
+ page.on('pageerror',e=>errors.push(e.message))
+ const tap=name=>page.getByRole('button',{name,exact:true}).first().click()
+ try{
+  await page.goto('http://127.0.0.1:8040/')
+  await page.locator('main[data-ready]').waitFor()
+  await tap('Record')
+  await page.locator('.modelzone[data-mode="3d"]').waitFor()
+  await tap('Flip open')
+  await tap('Voice recorder')
+  await page.locator('.voicestatus').filter({hasText:/Recording/}).waitFor()
+  await page.waitForTimeout(900)
+  await tap('Key # · Stop')
+  await page.locator('audio').waitFor()
+  await page.waitForFunction(()=>document.querySelector('audio')?.readyState>=1)
+  await tap('Keep voice note')
+  await page.locator('.voicelaunch').waitFor()
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('j')
+  await tap('Open journal')
+  await page.locator('.audioRow audio').waitFor()
+  await page.locator('.audioRow audio').evaluate(audio=>audio.play())
+  await page.waitForFunction(()=>document.querySelector('audio')?.currentTime>0)
+  console.log('PASS phone mic, physical keys, save and journal playback')
+ }catch(e){
+  errors.push('Voice capture')
+  console.log('FAIL voice capture',e.message)
+  await page.screenshot({path:'captures/voice-fail.jpg'})
+ }finally{await ctx.close()}
+}
+try{await Promise.all([check(1366,820),check(390,844)]);await verify();await voiceTest();await layout()}finally{await browser.close()}
 assert.deepEqual(errors,[])

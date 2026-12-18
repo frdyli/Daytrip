@@ -48,11 +48,11 @@ export function voice(owner:HTMLDialogElement,done:(data:string)=>void,status:(l
  async function toggle(){
   if(getting||dead)return
   if(recorder)return stop()
-  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return say('Voice capture is unavailable here. You can still type a note.')
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){status('');return say('Voice capture is unavailable here. You can still type a note.')}
   getting=true;status('Waiting for microphone…')
   try{
    const device=await navigator.mediaDevices.getUserMedia({audio:true,video:false})
-   if(dead||!owner.open||owner.inert||document.hidden){device.getTracks().forEach(t=>t.stop());status('');return}
+   if(dead||!owner.open||owner.inert||document.hidden){device.getTracks().forEach(t=>t.stop());if(!dead)status('');return}
    stream=device
    const chunks:Blob[]=[]
    const mimeType=['audio/webm','audio/mp4','audio/ogg'].find(m=>MediaRecorder.isTypeSupported(m))
@@ -69,7 +69,7 @@ export function voice(owner:HTMLDialogElement,done:(data:string)=>void,status:(l
      const data=await encoded(blob)
      if(!dead&&owner.open)done(data)
     }catch{say('Could not keep the recording.')}
-    finally{recorder=undefined;status('')}
+    finally{recorder=undefined;if(!dead&&owner.open)status('')}
    }
    const start=Date.now()
    recorder.start()
