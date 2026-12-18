@@ -110,7 +110,8 @@ export function log(i:number,initial:string[]=[],prefill=''){
   else if(e.urges.some(x=>x!=='No urge')||e.tags.some(t=>['I’m restricting','I feel driven to exercise','I felt out of control'].includes(t)))open('support')
   else say(db.saved?'Saved in this browser':'Kept for this session')
  })
- body.append(status(),save)
+ if(i===0)body.append(status(),save,shortcut('meals'))
+ else body.append(status(),save)
  if([0,5].includes(i))body.append(shortcut(i===0?'scan':'graph'))
 }
 tools.journal=()=>log(6);tools.sleep=()=>log(4)

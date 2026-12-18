@@ -82,6 +82,60 @@ async function verify(){
  finally{await ctx.close()}
 }
 
+async function layout(){
+ const p=await browser.newPage({reducedMotion:'reduce',hasTouch:true,timezoneId:'Asia/Singapore'})
+ p.setDefaultTimeout(6500)
+ try{
+  await p.goto('http://127.0.0.1:8040/')
+  await p.locator('main[data-ready]').waitFor()
+  await p.evaluate(()=>document.fonts.ready)
+  for(const [width,height] of [[320,568],[375,667],[430,932],[768,1024],[844,390],[1024,768],[1440,900],[1920,1080]]){
+   await p.setViewportSize({width,height})
+   for(const state of ['home','overview']){
+    await p.keyboard.press(state==='overview'?'e':'0')
+    await p.waitForFunction(o=>document.querySelector('main').classList.contains('overview')===o,state==='overview')
+    await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
+    const problems=await p.evaluate(all=>{
+     const labels=[...document.querySelectorAll('.object:not([hidden]) .objectname:not([hidden])')]
+     const issues=labels.length===(all?14:4)?[]:['label count '+labels.length]
+     for(const l of labels){
+      const b=l.getBoundingClientRect()
+      const at=document.elementFromPoint((b.left+b.right)/2,(b.top+b.bottom)/2)
+      if(b.left<0||b.right>innerWidth||!at?.closest('.product')?.contains(l))issues.push(l.textContent+' obscured')
+     }
+     for(const b of document.querySelectorAll('footer button,header button')){
+      const r=b.getBoundingClientRect()
+      if(!r.width)continue
+      if(!b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))issues.push(b.ariaLabel+' unreachable')
+     }
+     return issues
+    },state==='overview')
+    await p.screenshot({path:'captures/'+width+'-'+state+'.jpg',quality:85})
+    if(problems.length){console.log('overlap',width,state,...problems);errors.push(width+' '+state)}
+   }
+  }
+  await p.setViewportSize({width:390,height:844})
+  await p.keyboard.press('0')
+  await p.getByRole('button',{name:'Change case'}).tap()
+  await p.getByRole('button',{name:'Mist',exact:true}).tap()
+  await p.waitForFunction(()=>document.body.dataset.shell==='1')
+  await p.keyboard.press('Escape');await p.locator('.k2').tap()
+  await p.getByRole('button',{name:'Start',exact:true}).tap()
+  await p.getByRole('button',{name:'Show on organizer'}).tap()
+  await p.locator('.display[aria-label="Open timer"]').waitFor()
+  await p.locator('.display').tap()
+  await p.getByRole('button',{name:'End session'}).tap()
+  await p.locator('.k1').tap()
+  await p.getByRole('button',{name:'Water',exact:true}).tap()
+  await p.getByRole('button',{name:'Had a drink'}).tap()
+  await p.getByRole('button',{name:'Save check-in'}).tap()
+  await p.keyboard.press('b')
+  await p.getByPlaceholder('Find a note or feeling').fill('drink')
+  await p.getByText('Had a drink',{exact:true}).waitFor()
+  console.log('PASS organizer touch controls, case, focus, record, search')
+ }catch(e){console.log('FAIL responsive',e.message);errors.push('responsive')}
+ finally{await p.close()}
+}
 async function check(width,height){
  const p=await browser.newPage({viewport:{width,height},hasTouch:width<600,reducedMotion:'reduce'})
  p.setDefaultTimeout(13000)
@@ -139,5 +193,5 @@ async function check(width,height){
  }catch(e){console.log(e.message);errors.push(width+' smoke');await snap('error')}
  finally{await p.close()}
 }
-try{await Promise.all([check(1366,820),check(390,844)]);await verify()}finally{await browser.close()}
+try{await Promise.all([check(1366,820),check(390,844)]);await verify();await layout()}finally{await browser.close()}
 assert.deepEqual(errors,[])

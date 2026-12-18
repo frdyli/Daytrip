@@ -56,6 +56,7 @@ img{display:block;max-width:100%;-webkit-user-drag:none}
 .dialtime{font:400 13.4cqw/.97 var(--mono);letter-spacing:-.085em;margin-left:-.08em;color:#353638;font-variant-numeric:tabular-nums}
 .dialaction{font:700 3.25cqw/1 DM,sans-serif;display:flex;gap:1cqw;align-items:center;justify-content:center}
 .dialaction svg{width:3.3cqw;height:3.3cqw}
+.display.timing:before{content:'';position:absolute;left:10%;bottom:24%;width:80%;height:1cqw;border-radius:2cqw;background:linear-gradient(to right,currentColor var(--progress),#0002 var(--progress))}
 .hardware,.casekey{position:absolute;translate:-50% -50%;width:13.8%;aspect-ratio:1;top:79.39%;border-radius:50%;touch-action:none}
 .k0{left:34.45%}.k1{left:50%;top:80.98%}.k2{left:65.55%}
 .casekey{left:85%;top:58%;width:9%;height:14%;border-radius:2cqw}
@@ -83,6 +84,12 @@ footer{bottom:var(--gap);height:64px}
 footer .rescue{margin-left:-10px}
 .how,.centrekey{z-index:5;position:absolute;bottom:calc(var(--gap) + 76px);left:50%;translate:-50% 0;color:var(--dim)}
 .centrekey{min-height:38px;padding:0 15px;color:var(--ink)}
+@media(min-width:621px){
+ main:not(.portrait) .centrekey{top:max(24px,env(safe-area-inset-top));bottom:auto}
+}
+main.inspecting .centrekey{display:none}
+main:has(.centrekey:not([hidden])) footer .rescue{background:var(--glass);border-radius:26px}
+main:has(.centrekey:not([hidden])) header .logo,main:has(.centrekey:not([hidden])) header .utils{text-shadow:0 1px 4px var(--solid)}
 @media(hover:hover){
  .logo:hover img{rotate:145deg}
  .product:hover .objectname,.product:focus-visible .objectname{background:var(--glass);box-shadow:var(--lift)}
@@ -144,6 +151,16 @@ footer .rescue{margin-left:-10px}
  .objectname{font-size:12px}
 }
 
+@media(max-height:600px) and (orientation:landscape) and (max-width:680px){
+ footer .rescue{position:static;flex-direction:row;gap:4px;align-items:center;justify-content:center}
+ footer .rescue button{padding-inline:7px}
+ footer .dock{bottom:33px;width:min(390px,93vw);gap:0}
+ .dockitem{padding:2px 5px!important;font-size:10px;gap:1px;flex-direction:column;flex:1}
+ .dockitem svg{width:16px;height:16px}
+ .overview .objectname{font-size:12px}
+ .objectname svg{display:none}
+}
+@media(max-width:360px){.portrait.overview .objectname{font-size:11.5px}}
 /* The tool drawer keeps help within reach as its body scrolls. */
 dialog{width:min(465px,94vw);max-width:100vw;max-height:min(88dvh,930px);padding:0;margin:auto;border:1px solid var(--line);border-radius:28px;overflow:hidden;background:var(--solid);color:var(--ink);box-shadow:0 34px 95px #23212b29,0 5px 15px #24212a0c}
 dialog[open]{display:flex;flex-direction:column;animation:arrive .27s cubic-bezier(.22,.68,.21,1)}
@@ -151,7 +168,7 @@ dialog::backdrop{background:#34303838;backdrop-filter:blur(10px)}
 dialog~dialog::backdrop{backdrop-filter:none;background:transparent}
 body:has(dialog[open]) footer,dialog:has(~dialog[open]){visibility:hidden}
 body:has(dialog[open]) :is(.how,.centrekey,header){opacity:.2}
-@keyframes arrive{from{opacity:0;transform:translateY(8px) scale(.985)}}
+@keyframes arrive{from{transform:translateY(14px) scale(.976)}}
 @media(min-width:911px){
  body:has(.plane[data-active]) dialog:not(.blueprint){margin-right:clamp(3vw,calc(27vw - 231px),19vw)}
  body:has(.plane[data-active]) dialog:not(.blueprint)::backdrop{backdrop-filter:none;background:#3c2f3708}
@@ -324,4 +341,3 @@ body>.toast{bottom:max(130px,env(safe-area-inset-bottom))}
 @keyframes bob{50%{translate:0 -9px}}
 .lite *,.lite *:before,.lite *:after{animation:none!important;transition:none!important;backdrop-filter:none!important}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-

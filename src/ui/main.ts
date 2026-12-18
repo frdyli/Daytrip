@@ -34,6 +34,7 @@ function showTime(){
  previousTime=mark+active+now.getDate()
  displayDate.textContent=active?'FOCUS TIMER':now.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).toUpperCase()
  time.textContent=mark
+ display.classList.toggle('timing',active)
  action.replaceChildren(active?'Open timer':'My day',icon('open',12))
  const label=active?'Open timer':'Open my day'
  display.setAttribute('aria-label',label)
@@ -93,15 +94,17 @@ const nodes=items.map((it,i)=>{
 const sparkles=[[-.167,-.265,43],[.159,.179,32],[-.188,.11,16],[.182,-.204,15],[.568,.414,38],[-.56,.402,43],[.582,-.52,27],[-.629,-.38,26]].map(([x,y,size])=>{
  const star=pic(objectPath('spark'),'spark');pins.append(star);return {x,y,size,star}
 })
-let W=0,H=0,cy=0,spanX=0,spanY=0,portrait=false,dirty=true,active='',prior:View|undefined
+let W=0,H=0,cy=0,spanX=0,spanY=0,upper=0,lower=0,portrait=false,dirty=true,active='',prior:View|undefined
 const aim=(id:string)=>nodes.find(n=>n.id===id)??nodes[0]
 function measure(){
- W=main.clientWidth;H=main.clientHeight;portrait=W<695||W/H<.96
+ W=main.clientWidth;H=main.clientHeight;portrait=W/H<.96||(W<695&&W/H<1.18)
  main.classList.toggle('portrait',portrait)
- const usable=H-(portrait?203:164)
- cy=H*.5-(portrait?29:17)
- spanX=Math.min(W,portrait?H*.76:H*1.902)
- spanY=Math.min(Math.max(usable,240),portrait?W*1.83:W*.74)
+ upper=top.getBoundingClientRect().bottom
+ lower=dock.getBoundingClientRect().top
+ const usable=Math.max(lower-upper-(portrait?27:16),130)
+ cy=(upper+lower)*.5-(portrait?2:6)
+ spanX=Math.min(W,portrait?H*.82:H*1.902)
+ spanY=Math.min(usable,portrait?W*1.83:W*.74)
  const large=portrait?Math.min(spanX*.682,spanY*.406):Math.min(spanX*.363,spanY*.748)
  const side=portrait?Math.min(spanX*.406,spanY*.253):Math.min(spanX*.207,spanY*.361)
  for(const n of nodes){
@@ -110,11 +113,17 @@ function measure(){
   n.holder.style.width=n.px+'px'
  }
  dirty=true
- if(active)showObject(aim(active))
+ if(active){
+  if(portrait||W<=910||still()){
+   delete plane.dataset.active;main.classList.remove('inspecting')
+   if(prior)world.set(prior.x,prior.y,prior.z,true)
+  }else showObject(aim(active))
+ }
 }
 function showObject(n:typeof nodes[number]){
  const target=Math.min(2.65,Math.min(W*.37,H*.56)/n.px)
  if(!portrait&&W>910&&!still()){
+  main.classList.add('inspecting')
   world.set(n.X+Math.min(265,W*.2)/target/spanX,n.Y,target,false,true)
   plane.dataset.active=n.id
   n.holder.classList.add('featured')
@@ -131,7 +140,7 @@ function inspect(id:string){
 ui.restore=()=>{
  if(!prior)return
  const v=prior
- prior=undefined;active='';delete plane.dataset.active
+ prior=undefined;active='';delete plane.dataset.active;main.classList.remove('inspecting')
  for(const n of nodes)n.holder.classList.remove('featured')
  world.set(v.x,v.y,v.z,still());dirty=true
 }
@@ -151,6 +160,9 @@ function draw(v:View){
  if(!dirty&&v.x===previous.x&&v.y===previous.y&&v.z===previous.z)return
  previous=v;dirty=false
  const overview=v.z<.645
+ const shift=portrait?Math.min(31,Math.max(0,cy-spanY*.43-upper-7))*Math.max(0,Math.min(1,(1-v.z)*2)):0
+ const extent=Math.max(Math.abs(wrap(v.x)),Math.abs(wrap(v.y)),Math.max(0,1-v.z))
+ const reveal=Math.max(0,Math.min(1,(extent-.025)*7))
  main.classList.toggle('overview',overview)
  const moved=Math.abs(wrap(v.x))>.07||Math.abs(wrap(v.y))>.07||Math.abs(v.z-1)>.08
  hint.hidden=moved;returnKey.hidden=!moved
@@ -160,14 +172,20 @@ function draw(v:View){
  let best=10,closest='day'
  for(const n of nodes){
   const dx=wrap(n.X-v.x),dy=wrap(n.Y-v.y)
-  const x=W*.5+dx*spanX*v.z,y=cy+dy*spanY*v.z
+  const x=W*.5+dx*spanX*v.z,y=cy-shift+dy*spanY*v.z
   const score=Math.hypot(dx,dy)
   if(score<best){best=score;closest=n.id}
   const size=n.px*v.z
-  const visible=Math.abs(x-W*.5)<W*.5+size*.46&&Math.abs(y-H*.5)<H*.5+size*.59
+  const distant=Math.max(Math.abs(n.X),Math.abs(n.Y))>.5
+  const distanceFade=distant?reveal:1
+  const edge=Math.max(0,Math.min(1,(y-upper+size*.2)/(size*.52),(lower-y+size*.2)/(size*.52)))
+  const alpha=active===n.id?1:edge*distanceFade
+  const visible=alpha>0&&x>-size*.5&&x<W+size*.5
   n.holder.hidden=!visible
-  n.holder.inert=!visible||x<12||x>W-12||y<18||y>H-18
+  n.holder.inert=!visible||alpha<.5||x<12||x>W-12||y<upper||y>lower
   if(!visible)continue
+  n.control.style.opacity=String(alpha)
+  n.tag.hidden=y+size*.5>lower-9||y<upper||x<22||x>W-22
   n.holder.style.transform='translate3d('+(x-n.px/2).toFixed(2)+'px,'+(y-n.px/2).toFixed(2)+'px,0) scale('+v.z.toFixed(4)+')'
   n.tag.style.transform='translate(-50%,0) scale('+(1/Math.pow(v.z,.76)).toFixed(3)+')'
  }
@@ -176,7 +194,7 @@ function draw(v:View){
   n.star.hidden=portrait||overview
   if(n.star.hidden)continue
   const dx=wrap(n.x-v.x),dy=wrap(n.y-v.y)
-  n.star.style.transform='translate3d('+(W*.5+dx*spanX*v.z-24)+'px,'+(cy+dy*spanY*v.z-24)+'px,0) scale('+(v.z*n.size/48)+')'
+  n.star.style.transform='translate3d('+(W*.5+dx*spanX*v.z-24)+'px,'+(cy-shift+dy*spanY*v.z-24)+'px,0) scale('+(v.z*n.size/48)+')'
  }
  field.style.backgroundPosition=(-v.x*spanX*v.z*.48)+'px '+(-v.y*spanY*v.z*.48)+'px'
 }
@@ -205,6 +223,7 @@ function loop(t:number){
   quality.add(dt);fx(t,db.data.weather??'clear')
   draw(world.advance(dt))
   if(t-clockCheck>=330){
+   display.style.setProperty('--progress',String(ui.height*100)+'%')
    clockCheck=t;showTime()
    if(lighting()!==light)ui.refresh()
    if(world.quiet)fxSurface.style.setProperty('--wave',String(still()?0:.5+Math.cos(world.time*.72)*.5))

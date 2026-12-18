@@ -222,14 +222,14 @@ def egg():
     box(0,.094,.797,3.35,2.61,.08,.272,seam)
     box(0,.094,.829,3.26,2.52,.067,.231,lcd)
     txt(0,2.004,.593,'daytrip.',.39,plum,family='bold',space=.96)
-    txt(0,1.776,.601,'P E R S O N A L    O R G A N I Z E R',.082,plum,family='mono')
+    txt(0,1.776,.601,'P E R S O N A L    O R G A N I Z E R',.097,plum,family='mono')
     for i,x in enumerate([-1.03,0,1.03]):
         y=(-1.863 if i==1 else -1.755)
         z=.582 if i==1 else .552
         ring(x,y,z,.321,.038,plum)
         disc(x,y,z,.311,.07,candy)
         oval(x,y,z+.055,.302,.302,.151,porcelain if i==1 else candy)
-        txt(x,y-.484,.59 if i==1 else .561,['PLAN','LOG','FOCUS'][i],.125,plum,family='mono',space=1.1)
+        txt(x,y-.481,.61,['PLAN','RECORD','FOCUS'][i],.132,plum,family='bold',space=1.04)
     for i in range(5):
         box((i-2)*.099,-2.483,.547,.043,.174,.015,.019,seam)
     for i in [-1,1]:
@@ -247,8 +247,18 @@ def render():
         setup(name,span,rot);fn()
         S.render.resolution_x=S.render.resolution_y=round(float(os.getenv('SCALE','1'))*size)
         S.render.filepath=str((root/(name+'.png')).resolve())
-        if os.getenv('SAVE_SOURCE'):bpy.ops.wm.save_as_mainfile(filepath=str((root/(name+'.blend')).resolve()))
-        bpy.ops.render.render(write_still=True)
+        if os.getenv('SAVE_SOURCE') or os.getenv('SOURCE_ONLY'):
+            for area in bpy.context.screen.areas:
+                if area.type=='VIEW_3D':
+                    area.spaces.active.region_3d.view_perspective='CAMERA'
+                    area.spaces.active.overlay.show_overlays=False
+                    area.spaces.active.shading.color_type='MATERIAL'
+            for font in fonts.values():
+                if not font.packed_file:font.pack()
+            S.render.filepath='//'+name+'.png'
+            bpy.ops.wm.save_as_mainfile(filepath=str((root/(name+'.blend')).resolve()),compress=True)
+            S.render.filepath=str((root/(name+'.png')).resolve())
+        if not os.getenv('SOURCE_ONLY'):bpy.ops.render.render(write_still=True)
         print('DONE',name,flush=True)
 
 def phone():
