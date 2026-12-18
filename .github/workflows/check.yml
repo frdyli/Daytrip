@@ -1,0 +1,26 @@
+name: Test the island
+on:
+  push:
+    branches: [cloud-bay]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exercise local fixtures in Chrome
+        run: |
+          npm install --no-save --ignore-scripts playwright-core@1.55.1
+          python3 -m http.server 8040 --bind 127.0.0.1 >/tmp/server.log 2>&1 &
+          node tests/browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: daytrip-views
+          path: captures/
+          retention-days: 1

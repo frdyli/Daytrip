@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - index.html
+      - '*.js'
+      - '*.css'
+      - 'assets/**'
       - .github/workflows/pages.yml
   workflow_dispatch:
 
@@ -32,7 +35,7 @@ jobs:
         run: |
           test -s index.html
           mkdir _site
-          cp index.html _site/
+          cp -r index.html *.css *.js assets _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -53,3 +56,4 @@ jobs:
           done
           echo "::error::Could not confirm the new version at the published URL."
           exit 1
+
