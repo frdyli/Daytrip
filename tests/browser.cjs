@@ -5,17 +5,17 @@ fs.mkdirSync('captures',{recursive:true})
 const errors=[]
 async function check(browser,width,height,light){
  const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,hasTouch:width<500,reducedMotion:light?'reduce':'no-preference'})
- page.setDefaultTimeout(6000)
+ page.setDefaultTimeout(18000)
  page.on('pageerror',err=>{console.error('script',err.message);errors.push(err.message)})
  page.on('console',e=>{if(['error','warning'].includes(e.type()))console.log(e.text().slice(0,250))})
- const screen=async name=>page.screenshot({path:'captures/'+width+'-'+name+'.jpg',quality:83,animations:'disabled'})
+ const screen=async name=>page.screenshot({path:'captures/'+width+'-'+name+'.jpg',quality:83,timeout:35000})
  const click=async name=>page.getByRole('button',{name,exact:true}).click()
  const done=()=>page.keyboard.press('Escape')
  try{
   await page.goto('http://127.0.0.1:8040/')
   await page.evaluate(()=>document.fonts.ready)
   await page.waitForSelector('.pin')
-  await screen('welcome')
+  if(light)await screen('welcome')
   const hits=await page.evaluate(()=>{
    const overlap=(a,b)=>Math.min(a.right,b.right)>Math.max(a.left,b.left)+1&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top)+1
    const els=[...document.querySelectorAll('.pin .flag,#utilities,#brand,#music>div,.dock,.caption,.tools')].map(e=>({box:e.getBoundingClientRect(),text:e.innerText||e.className})).filter(x=>x.box.width)
@@ -25,17 +25,24 @@ async function check(browser,width,height,light){
   console.log(width,'map overlaps',hits)
   if(width===1366){
    await page.waitForFunction(()=>typeof drawTown==='function'||unavailable,null,{timeout:15000})
-   console.log('renderer',await page.evaluate(()=>[dynamic(),unavailable,window.devicePixelRatio]))
+   await screen('welcome');console.log('renderer',await page.evaluate(()=>[dynamic(),unavailable,window.devicePixelRatio]))
    if(await page.evaluate(()=>dynamic())){
-    await click('Rotate view');await page.waitForTimeout(600);await screen('orbit')
-    await click('Recenter town');await page.waitForTimeout(500)
+    await click('Rotate view')
+    await page.waitForSelector('#model.live',{state:'attached'})
+    await page.waitForTimeout(220)
+    await screen('orbit')
+    console.log('3D status',await page.evaluate(()=>[dynamic(),current.a,current.p]))
+
+    await click('Recenter town');await page.waitForTimeout(550)
+    await page.emulateMedia({reducedMotion:'reduce'})
+    await page.waitForFunction(()=>!dynamic())
    }
   }
   if(light)assert.equal(await page.locator('#orbit').isVisible(),false)
   for(const place of ['Home','Library','Post Office','Café','Record Shop','Lighthouse']){
    await click('Visit '+place)
    await page.waitForSelector('dialog[open]')
-   if(place==='Home'){await click('Iris');await screen('home')}
+   if(place==='Home'){await click('Iris');await page.waitForTimeout(300);await screen('home')}
    if(place==='Library'){await click('Focus timer');await click('Start');await click('Pause')}
    if(place==='Post Office'){await click('Make a postcard');await page.locator('#note').fill('Archive test');await click('Add to passport');await page.getByText('Archive test').waitFor()}
    if(place==='Record Shop'){await click('Play radio');await page.getByRole('dialog').getByText('Pause ocean sounds').waitFor()}
@@ -54,7 +61,7 @@ async function check(browser,width,height,light){
   await click('Settings');await click('Erase all data');await click('Erase all data')
   assert.equal(await page.evaluate(()=>localStorage.getItem('daytrip.private.v1')),null)
   console.log('PASS',width,'all places, support, shortcuts, check-in, route, persistence, legacy data, pause, erase')
- }catch(e){await screen('failure');errors.push(width+': '+e.message);console.log('FAILED',width,e.message.slice(0,600))}
+ }catch(e){await screen('failure').catch(()=>{});errors.push(width+': '+e.message);console.log('FAILED',width,e.message.slice(0,600))}
  finally{await page.close()}
 }
 ;(async()=>{

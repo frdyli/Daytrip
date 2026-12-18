@@ -1,0 +1,7 @@
+node_modules/
+captures/
+__pycache__/
+/bay.png
+/item?.png
+/depth????.png
+.DS_Store

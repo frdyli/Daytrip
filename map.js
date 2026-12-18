@@ -200,3 +200,11 @@ canvas.addEventListener('webglcontextlost',()=>{unavailable=true;goal.a=goal.p=0
 window.addEventListener('resize',layout)
 motion.addEventListener('change',refreshMap)
 drift();layout();render()
+for(const btn of document.querySelectorAll('.dock .add,#music .disc')){
+ btn.addEventListener('pointermove',e=>{
+  if(lite()||e.pointerType!=='mouse')return
+  const box=btn.getBoundingClientRect()
+  btn.style.translate=(e.clientX-box.left-box.width/2)*.17+'px '+(e.clientY-box.top-box.height/2)*.17+'px'
+ })
+ btn.addEventListener('pointerleave',()=>{btn.style.translate=''})
+}

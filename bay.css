@@ -182,3 +182,15 @@ body[data-palette="1"]:not(.dark) #water{background:linear-gradient(#ffe5c2,#ffc
 body[data-palette="2"]:not(.dark) #water{background:linear-gradient(#e7dffa,#b3bce5,#8eaaca)}
 .wire #water:before{position:absolute;inset:0;content:'';background:repeating-linear-gradient(0deg,transparent 0 39px,#0c657f44 39px 40px),repeating-linear-gradient(90deg,transparent 0 39px,#0c657f44 39px 40px)}
 [hidden]{display:none!important}
+/* Keep the small-screen markers inside the safe area. */
+@media(max-width:440px){.pin[aria-label="Visit Lighthouse"] .flag{right:12px}.pin[aria-label="Visit Lighthouse"] .flag:before{left:calc(50% + 7px)}}
+@media(min-width:366px) and (max-width:460px){.tools #orbit:not([hidden]){display:flex}}
+@media(max-width:365px){.pin[aria-label="Visit Lighthouse"] .flag{right:15px}.pin .flag{padding-inline:7px}.pin[aria-label="Visit Post Office"] .flag{right:4px}.pin[aria-label="Visit Café"] .flag{left:3px}.pin[aria-label="Visit Record Shop"] .flag{right:5px}}
+@media(max-height:590px){.tools #orbit{display:none}.tools{bottom:77px}.pin .flag{padding-inline:7px;font-size:12px}.caption h1{font-size:31px}}
+#model.live{filter:none}
+body.dark #model.live{filter:brightness(.75) saturate(1.1) hue-rotate(-13deg)}
+body.dusk #model.live{filter:sepia(.36) saturate(1.65) hue-rotate(-20deg)}
+#model{filter:drop-shadow(2px 5px 4px #23526450);transition:none}
+.pin:focus-visible{outline-offset:1px}
+.dock .add,#music .disc{transition:translate .18s ease,transform .25s,box-shadow .25s}
+#toast{z-index:9}
