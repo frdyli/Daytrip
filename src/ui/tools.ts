@@ -1,3 +1,4 @@
+import {viewMode} from './daydata.ts'
 import {dateStamp,dateName} from './dates.ts'
 import {names,groups,letters} from './content.ts'
 import {features} from '../domain/registry.ts'
@@ -289,7 +290,7 @@ function settings(){
   body.replaceChildren(status(),...(db.error?[p(db.error)]:[]),primary(db.saved?'Switch to temporary mode':'Save on this device',async()=>{
    if(db.saved)ask('Remove saved copy?','Keep the current session in memory and erase this browser’s stored copy. Other tabs will reset.','Switch to temporary',async()=>{await db.replace(db.data,false,seq);draw()})
    else{await db.enable();draw()}
-  }),row(history('undo'),history('redo'),btn('Backup & restore',storage)),row(shortcut('privacy'),shortcut('today')),h('Appearance & motion'),btn('Choose start screen',()=>{
+  }),row(history('undo'),history('redo'),btn('Backup & restore',storage)),row(shortcut('privacy'),shortcut('today')),...(tools.apple?[btn('Apple Health & reminders',()=>open('apple'))]:[]),h('Food details'),viewMode(draw),h('Appearance & motion'),btn('Choose start screen',()=>{
     const box=panel('Start screen')
     for(const label of ['Today','Desk'])box.body.append(btn(label,()=>{localStorage.setItem('daytrip.start',label.toLowerCase());box.close();say('Start screen saved')}))
    }),btn('Organizer case',follow('style')),

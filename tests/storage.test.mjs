@@ -29,3 +29,33 @@ test('idempotent import, serialized appends, restore from snapshot, stale save r
   const t=new Store();await t.init();assert.equal(t.data.remember,false);t.close()
  }finally{a.close();b.close();c.close()}
 })
+test('legacy plaintext snapshot and event tail are encrypted atomically without losing the projection',async()=>{
+ const a=new Store('plaintext')
+ const {freshFrame,project}=await import('../src/domain/model.ts')
+ const req=indexedDB.open(a.name,1)
+ req.onupgradeneeded=()=>{req.result.createObjectStore('events',{keyPath:'seq'});req.result.createObjectStore('state')}
+ const db=await new Promise((ok,no)=>{req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error)})
+ const t=db.transaction(['events','state'],'readwrite')
+ const rec={version:2,seq:1,at:1,op:{type:'start',value:{...seed('today'),remember:true}},source:'test'}
+ t.objectStore('events').add(rec)
+ t.objectStore('events').add({...rec,seq:2,op:{type:'set',key:'name',value:'Local only'}})
+ t.objectStore('state').put({seq:2,generation:'test'},'head')
+ t.objectStore('state').put(project(freshFrame('today'),rec),'snapshot')
+ await new Promise((ok,no)=>{t.oncomplete=ok;t.onabort=no})
+ try{
+  await a.init()
+  assert.equal(a.error,'')
+  assert.equal(a.data.name,'Local only')
+  const tx=db.transaction(['events','state'])
+  const rows=tx.objectStore('events').getAll(),snap=tx.objectStore('state').get('snapshot'),key=tx.objectStore('state').get('key')
+  await new Promise((ok,no)=>{tx.oncomplete=ok;tx.onabort=no})
+  assert.equal(key.result.extractable,false)
+  assert.equal(rows.result.length,2)
+  for(const box of [...rows.result,snap.result]){
+   assert.deepEqual(Object.keys(box).sort(),['data','iv','seq'])
+   assert.equal(box.iv.length,12)
+   assert.ok(box.data instanceof ArrayBuffer)
+  }
+  assert.deepEqual((await a.inspect(2)).seq,2)
+ }finally{db.close();a.close()}
+})

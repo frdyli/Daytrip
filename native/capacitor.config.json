@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.frdyli.daytrip",
+  "appName": "Daytrip",
+  "webDir": "../dist",
+  "ios": { "contentInset": "automatic", "preferredContentMode": "mobile" },
+  "loggingBehavior": "none"
+}

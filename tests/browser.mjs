@@ -1,3 +1,4 @@
+import {healthCheck} from './health-browser.mjs'
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -23,7 +24,7 @@ async function verify(){
   p.on('pageerror',e=>{console.log('error:',e.message);errors.push(e.message)})
   const address='http://127.0.0.1:8040/'
   await deskFixture(p);await p.goto(address);await p.locator('main[data-ready]').waitFor()
-  await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
+  await p.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.active,null,{timeout:18000})
   await p.evaluate(()=>{
    const d=new Date()
    const old={day:[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-'),entries:[],cards:[],name:'Demo',stops:[['Legacy route',5,'custom']],remember:true,until:0,hat:1,dark:false,place:1}
@@ -292,5 +293,5 @@ async function voiceTest(){
   await page.screenshot({path:'captures/voice-fail.jpg'})
  }finally{await ctx.close()}
 }
-try{await Promise.all([check(1366,820),check(390,844)]);await verify();await voiceTest();await layout()}finally{await browser.close()}
+try{await healthCheck(browser,errors,audit);if(!process.env.DAILY_ONLY){await Promise.all([check(1366,820),check(390,844)]);await verify();await voiceTest();await layout()}}finally{await browser.close()}
 assert.deepEqual(errors,[])

@@ -12,6 +12,6 @@ for(const [a,b] of [
 for(const name of packages){
  const base='node_modules/'+name
  const file=readdirSync(base).find(n=>/^LICEN[CS]E(\.|$)/i.test(n))
- if(file)cp(base+'/'+file,dir+'/'+name.replaceAll('/','_')+'-LICENSE.txt')
+ if(file)cp(base+'/'+file,dir+'/'+name.replaceAll('/','_').replaceAll('@','')+'-LICENSE.txt')
 }
 writeFileSync(dir+'/NOTICE.txt','On-device reader · pinned versions in package-lock.json.\nTesseract.js, Tesseract.js Core and English tessdata, Apache 2.0. https://github.com/naptha/tesseract.js and https://github.com/tesseract-ocr/tessdata_fast\nZXing JS, Apache 2.0. https://github.com/zxing-js/library\n')

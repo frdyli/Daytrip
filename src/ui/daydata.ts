@@ -14,7 +14,7 @@ export const answers=()=>readingPaused()?[]:db.data.entries.flatMap(e=>e.answer?
 export const link=(id:string,title:string,name:string)=>btn(title,()=>open(id),'jump',pic(objectPath(name)),el('span','',title),icon('right',17))
 export const moment=(type:string,note:string,fields:Partial<Entry>={}):Entry=>({t:dateStamp(),key:key(),note,type,mood:[],tags:[],helped:[],urges:[],...fields})
 export const logMoment=(entry:Entry)=>db.commit({type:'note',entry},'daily')
-export const planned=(m:Meal)=>m.id??[m.date,m.slot,m.text].join('|')
+export const planned=(m:Meal)=>m.id??[m.date,m.slot,m.text].join('|').slice(0,300)
 export function recordsList(label:string,values:string[],onpick:(v:string)=>void){
  const line=div('choices')
  let selected=label
