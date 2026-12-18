@@ -25,15 +25,6 @@ tools.quest=()=>{
  const {body}=panel('A little side quest?')
  body.append(p('These can wait forever. Your souvenirs live in Passport.'),...quests.map(([id,hint])=>db.data.finds?.includes(id)?h('✦  '+id):p('◇  '+hint)),row(shortcut('arcade'),shortcut('chord'),shortcut('tide'),shortcut('thread')))
 }
-tools.phone=()=>{
- const {body,close}=panel('Check in')
- const replies=['Calm','Tired','Unsure','Hopeful','Lonely','Stressed']
- const display=div('chat',mono('CHECK IN  •  NOW'),p('What’s the weather like in your head?'))
- body.append(div('phonecase',display,div('keys',...replies.map((s,i)=>btn(s,()=>{
-  tone(390+i*60,.23);display.replaceChildren(mono('YOU  ·  '+s),p('Take a minute if you need one.'),
-  btn('Review check-in',()=>{close();log(1,[s])}))
- },'',mono('0'+(i+1)),s)))),p('Replies stay here unless you save a check-in.'))
-}
 tools.tv=()=>{
  const {body,close}=panel('Mood TV'),moods=groups[1][1]
  let ch=0

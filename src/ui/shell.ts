@@ -9,7 +9,7 @@ export const restored=db.init().then(()=>{ready=true})
 export const pref=matchMedia('(prefers-reduced-motion: reduce)')
 export const still=()=>pref.matches||!!db.data.lite||!!(navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData
 export const tools:Record<string,()=>unknown>={}
-export const ui={go:(_i:number)=>{},refresh:()=>{},home:()=>{},overview:()=>{},restore:()=>{},inFocus:false,worker:'Resting',trace:[] as string[],crash:()=>{},height:0,focus:''}
+export const ui={pageAt:(_t:number)=>{},mount:(_d:HTMLDialogElement,_title:string)=>false,go:(_i:number)=>{},refresh:()=>{},home:()=>{},overview:()=>{},restore:()=>{},inFocus:false,worker:'Resting',trace:[] as string[],crash:()=>{},height:0,focus:''}
 export function open(id:string){
  if(id==='menu')return menu()
  if(id==='home'){ui.home();return}
@@ -33,17 +33,34 @@ export function panel(title:string,cls=''){
  document.querySelector('.toast')?.remove()
  const d=el('dialog',cls),body=div('panelbody'),close=()=>d.close()
  d.setAttribute('aria-label',title)
- const nested=document.querySelector('dialog[open]')
+ const nested=[...document.querySelectorAll<HTMLDialogElement>('dialog[open]')].at(-1)
  const cap=div('cap',el('h2','',title),btn('Close',close,'close',icon('close')))
  if(nested)cap.prepend(btn('Back',close,'close',icon('left')))
- d.append(cap,body,rescue());d.onclose=()=>{d.remove();if(!document.querySelector('dialog[open]'))ui.restore()}
+ d.append(cap,body,rescue())
+ const last=document.activeElement as HTMLElement|null
+ const main=document.querySelector('main')!
+ d.onclose=()=>{
+  d.remove()
+  const prev=[...document.querySelectorAll<HTMLDialogElement>('dialog[open]')].at(-1)
+  if(!prev){main.inert=false;ui.restore()}
+  else{
+   prev.inert=false
+   prev.dispatchEvent(new Event('resume'))
+  }
+  if(last?.isConnected&&!last.closest('[inert]'))last.focus({preventScroll:true})
+ }
  d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}})
- document.body.append(d);d.showModal()
+ nested?.dispatchEvent(new Event('suspend'))
+ document.body.append(d)
+ if(!document.querySelector('dialog:modal')&&ui.mount(d,title)){
+  main.inert=true;if(nested)nested.inert=true
+  d.show();cap.querySelector('button')?.focus({preventScroll:true})
+ }else d.showModal()
  return {d,cap,body,close}
 }
 export function menu(){
  const {body,close,d}=panel('Menu','palette'),input=textBox('Search tools and objects…'),list=div('commands')
- const first=['day','quick','book','settings','meals','journal','focus','passport','quest','blueprint','help']
+ const first=['calendar','day','journal','quick','assistant','meals','pantry','pets','book','settings','focus','passport','quest','blueprint','help']
  const rank=(id:string)=>first.includes(id)?first.indexOf(id):first.length
  const commands=features.slice().sort((a,b)=>rank(a.id)-rank(b.id))
  const draw=()=>{

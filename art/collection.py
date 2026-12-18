@@ -1,5 +1,6 @@
 """Daytrip product models. Run from repository root in Blender 4.3, see art/README.md."""
 import bpy, math, os, sys, random
+live=bool(os.environ.get('DAYTRIP_MESH'))
 from math import sin, cos, pi
 from mathutils import Vector
 from pathlib import Path
@@ -85,6 +86,18 @@ def surf(name,verts,faces,m,x,y,z,g=None,smooth=True):
         for f in mesh.polygons:f.use_smooth=True
     return ob
 def skin(name,x,y,z,rings,m,g=None,loop=False):
+    if live:
+        n=len(rings[0]);k=len(rings)
+        if name=='Form':rings=[rings[i] for i in [0,4,7,8,11,15]]
+        if name=='Soft star':rings=rings[::3]+[rings[-1]]
+        if k==25:rings=rings[::2]
+        if name=='Form':ix=[j*12+i for j in range(4) for i in [0,5,11]]
+        elif name=='Soft star':ix=[j*9+i for j in range(n//9) for i in [0,4,8]]
+        elif name=='Oval shell':ix=range(0,n,3)
+        elif name=='Moon':ix=range(0,n,3)
+        else:ix=range(0,n,4 if n>=80 else 3 if n>=36 else 2 if n>=20 else 1)
+        rings=[[r[i] for i in ix] for r in rings]
+        if loop and k==20:rings=rings[::3]
     n=len(rings[0]);k=len(rings)
     verts=sum(rings,[])
     faces=[]
@@ -129,7 +142,7 @@ def cord(points,r,m,g=None,cycle=False):
     data=bpy.data.curves.new('Wire','CURVE')
     data.dimensions='3D'
     data.bevel_depth=r
-    data.bevel_resolution=4
+    data.bevel_resolution=1 if live else 4
     data.use_fill_caps=True
     spl=data.splines.new('POLY')
     spl.points.add(len(points)-1)
@@ -143,8 +156,8 @@ def txt(x,y,z,label,size,m,g=None,family='regular',rot=0,space=1):
     data.body=label;data.align_x='CENTER';data.align_y='CENTER'
     data.space_character=space
     data.size=size
-    data.extrude=.0015
-    data.resolution_u=10
+    data.extrude=0 if live else .0015
+    data.resolution_u=2 if live else 10
     if family in fonts:data.font=fonts[family]
     ob=link('Printed legend',data,g or model)
     ob.location=(x,y,z)
@@ -262,7 +275,7 @@ def render():
         print('DONE',name,flush=True)
 
 def phone():
-    body=group(0,-1.34,0,.07)
+    body=group(0,-1.34,0,0 if live else .07)
     for w,h,d,z,m in [(2.53,2.98,.44,-.1,alloy),(2.55,2.96,.095,.075,chrome),(2.47,2.92,.23,.17,pink),(2.25,2.73,.064,.28,candy)]:
         box(0,-.04,z,w,h,d,.4,m,body)
     for i in range(4):
@@ -280,7 +293,8 @@ def phone():
         for j in [-1,1]:
             box(i*.762,.85+j*.186,.352,.55,.32,.134,.151,ivory if j==1 else candy,body)
             txt(i*.762,.85+j*.186,.427,('+' if j==1 else ('call' if i==-1 else 'end')),.147,plum,body,'bold')
-    lid=group(0,1.494,0,-.33)
+    lid=group(0,1.494,0,0 if live else -.33)
+    lid['hinge']=True
     for w,h,d,z,m in [(2.48,2.98,.36,-.1,alloy),(2.49,2.98,.084,.018,chrome),(2.39,2.9,.22,.118,pink),(2.11,2.285,.043,.229,chrome),(1.97,2.133,.057,.253,oled),(1.8,1.94,.02,.29,ice)]:box(0,0,z,w,h,d,.304,m,lid)
     box(0,1.269,.23,.6,.08,.017,.039,seam,lid)
     txt(0,-1.251,.229,'daytrip',.162,plum,lid,'bold')
@@ -295,6 +309,15 @@ def phone():
         disc(0,0,0,.242,.44,pink,pin)
     disc(0,0,0,.199,1.51,ivory,group(0,.051,.073,0,pi/2))
     ring(-1.13,1.342,-.124,.178,.038,chrome,lid)
+    if live:
+        box(0,0,.409,1.838,1.981,.022,.15,lcd,lid)
+        box(0,0,-.265,2.32,2.827,.102,.359,pink,lid)
+        box(0,-.35,-.322,1.54,1.27,.056,.25,chrome,lid)
+        box(0,-.35,-.357,1.411,1.137,.05,.21,navy,lid)
+        star(0,-.35,-.4,.668,gel,lid,rot=pi,puff=.43)
+        disc(-.684,.895,-.348,.221,.077,alloy,lid)
+        disc(-.684,.895,-.39,.17,.089,oled,lid)
+        disc(-.71,.91,-.45,.056,.021,ice,lid)
 def book():
     fabric=mat('Woven check','8ea6c6',0,.65,0,bumps=338)
     nodes=fabric.node_tree.nodes;wire=fabric.node_tree.links
@@ -314,15 +337,16 @@ def book():
     for v in [-.405,.405]:
         box(0,0,v,3.69,4.83,.139,.223,fabric)
     box(-.085,0,0,3.379,4.61,.746,.133,paper)
-    for z in range(30):box(-.085,0,-.349+z*.024,3.389,4.626,.009,.139,ivory)
+    for z in range(0,30,4 if live else 1):box(-.085,0,-.349+z*.024,3.389,4.626,.009,.139,ivory)
     box(-1.712,0,0,.35,4.809,.92,.156,fabric)
     box(-.12,.34,.48,2.137,1.317,.035,.103,paper)
     cord(edge(1.98,1.19,.069,.508),.009,navy,group(-.12,.34,0),True)
     txt(-.12,.411,.511,'Journal',.535,navy,family='italic')
     txt(-.12,.047,.512,'V O L .   0 1',.122,navy,family='mono')
     star(-.12,.803,.521,.115,chrome,n=4)
-    box(1.367,0,.005,.188,4.85,.983,.038,navy,b=.025)
-    for j in range(22):disc(1.37,j*.2-2.1,.506,.012,.008,alloy,n=14)
+    if not live:box(1.367,0,.005,.188,4.85,.983,.038,navy,b=.025)
+    if not live:
+        for j in range(22):disc(1.37,j*.2-2.1,.506,.012,.008,alloy,n=14)
     box(.9,-2.366,-.125,.18,.686,.028,.019,ice)
     ring(.914,-2.737,-.1,.094,.022,chrome)
     star(.92,-3.02,-.102,.327,chrome,rot=.18)
@@ -576,4 +600,4 @@ def cassette():
             box(2.37*i,1.434*j,.39,.128,.026,.014,.012,black)
     for j in range(7):box((j-3)*.2,-1.388,.36,.046,.322,.041,.016,alloy)
 objects.update({'moon':(moon,5.8,(2,-9,17),480),'laptop':(laptop,6.77,(9,-12,-9),638),'tape':(cassette,6.329,(10,16,-14),531)})
-render()
+if __name__=='__main__':render()

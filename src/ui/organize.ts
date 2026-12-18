@@ -2,17 +2,18 @@ import {tools,db,world,panel,ui,open} from './shell.ts'
 import {primary,shortcut,set,log,rollover} from './tools.ts'
 import {tone,sound} from '../audio/sound.ts'
 import {day} from '../storage/store.ts'
+import {date as selected,select,stops,key} from './dates.ts'
 import {icon,objectPath} from './icons.ts'
 import {btn,el,div,p,h,mono,row,pic,say,textBox,slider} from './kit.ts'
 
 const slots=['Anytime','Breakfast','Lunch','Dinner','Snack']
-function mealPlanner(suggestion=''){
- const {body}=panel('Meal planner')
- const viewing=new Date()
+export function mealPlanner(suggestion=''){
+ const {body,d}=panel('Meal planner')
+ const viewing=selected()
  viewing.setHours(12,0,0,0)
  function draw(){
   const seq=db.frame.seq,list=(db.data.meals??[]).slice(),date=day(viewing)
-  const change=(offset:number)=>{viewing.setDate(viewing.getDate()+offset);draw()}
+  const change=(offset:number)=>{viewing.setDate(viewing.getDate()+offset);select(viewing);draw()}
   const dateLabel=viewing.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})
   const edit=(index=-1,idea='')=>{
    const form=panel(index<0?'Add a meal idea':'Edit meal idea')
@@ -38,24 +39,25 @@ function mealPlanner(suggestion=''){
    if(index>=0)form.body.append(btn('Remove idea',async()=>{list.splice(index,1);await write()}))
    title.focus()
   }
-  const dates=div('dates',btn('Previous day',()=>change(-1),'',icon('left',17)),btn('Show today',()=>{viewing.setTime(Date.now());draw()},'',date===day()?'Today · '+dateLabel:dateLabel),btn('Next day',()=>change(1),'',icon('right',17)))
+  const dates=div('dates',btn('Previous day',()=>change(-1),'',icon('left',17)),btn('Show today',()=>{viewing.setTime(Date.now());select(viewing);draw()},'',date===day()?'Today · '+dateLabel:dateLabel),btn('Next day',()=>change(1),'',icon('right',17)))
   const week=div('week')
   for(let i=-3;i<4;i++){
    const dt=new Date(viewing);dt.setDate(dt.getDate()+i)
    const jump=btn(dt.toDateString(),()=>change(i),'',el('span','',dt.toLocaleDateString(undefined,{weekday:'narrow'})),String(dt.getDate()))
    jump.setAttribute('aria-pressed',String(i===0));jump.classList.toggle('hasmeal',list.some(m=>m.date===day(dt)));week.append(jump)
   }
-  body.replaceChildren(dates,week)
+  body.replaceChildren(dates,week,row(shortcut('pantry'),btn('Full calendar',()=>open('calendar'))))
   const entries=list.map((m,i)=>({...m,i})).filter(m=>m.date===date).sort((a,b)=>slots.indexOf(a.slot)-slots.indexOf(b.slot))
   if(!entries.length)body.append(div('empty',pic(objectPath('calendar')),p('Somewhere to put ideas for this day. Change your mind as often as you like.')))
   for(const m of entries){
    const actions=row(btn('Edit',()=>edit(m.i)),btn('Keep in jar',async()=>{await keep(m.text);draw()}))
-   if(date===day())actions.append(btn('Record this',()=>log(0,m.slot==='Anytime'?[]:[m.slot==='Snack'?'Snack':'Meal'],m.text)))
+   actions.append(btn('Record this',()=>log(0,m.slot==='Anytime'?[]:[m.slot==='Snack'?'Snack':'Meal'],m.text)))
    body.append(div('paper',mono(m.slot),p(m.text),actions))
   }
   body.append(primary('Add a meal idea',()=>edit()),row(btn('Pick from jar',()=>jar(s=>{draw();edit(-1,s)})),btn('Food check-in',()=>log(0))),el('small','','Ideas stay separate from your log. You choose what to record.'))
   if(suggestion){edit(-1,suggestion);suggestion=''}
  }
+ d.addEventListener('resume',()=>{viewing.setTime(selected().getTime());draw()})
  draw()
 }
 tools.meals=()=>mealPlanner()
@@ -76,7 +78,7 @@ function jar(choose?:(text:string)=>void){
   const pick=(s:string)=>{
    const dialog=panel('From the jar')
    dialog.body.append(h(s),primary('Use in meal planner',()=>{dialog.close();use(s)}),btn('Add to my day',async()=>{
-    await rollover();await db.commit({type:'stop',stop:[s.slice(0,60),5,'custom']},'day')
+    await rollover();await db.commit({type:'plan',date:key(),value:[...stops(),[s.slice(0,60),5,'custom']]},'day')
     dialog.close();draw();say('Added to My day')
    }),btn('Remove from jar',async()=>{await set('ideas',list.filter(t=>t!==s),'ideas',seq);dialog.close();draw()}))
   }

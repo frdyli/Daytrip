@@ -8,5 +8,7 @@ for(const f of fs.readdirSync('src',{recursive:true}).filter(x=>x.endsWith('.ts'
   if(target!==layer&&!allow[layer].includes(target))throw Error(f+' cannot import '+mod)
  }
  if(['domain','simulation'].includes(layer)&&/\b(document|window|localStorage|indexedDB|navigator|performance|fetch|Date|setInterval|WebSocket|crypto)\b/.test(src))throw Error(f+' requires purity')
- if(/\b(innerHTML|outerHTML|eval|sendBeacon|WebSocket|XMLHttpRequest|getUserMedia|fetch)\b/.test(src))throw Error(f+' uses a restricted API')
+ if(/\bfetch\b/.test(src)&&f!=='rendering/mesh.ts')throw Error(f+' cannot load network resources')
+ if(/\bgetUserMedia\b/.test(src)&&f!=='ui/media.ts')throw Error(f+' cannot capture audio')
+ if(/\b(innerHTML|outerHTML|eval|sendBeacon|WebSocket|XMLHttpRequest)\b/.test(src))throw Error(f+' uses a restricted API')
 }

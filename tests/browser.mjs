@@ -2,7 +2,7 @@ import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 fs.mkdirSync('captures',{recursive:true})
-const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--disable-gpu-compositing']})
+const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--disable-gpu-compositing','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']})
 const errors=[]
 process.env.TZ="Asia/Singapore"
 const axe=fs.readFileSync('node_modules/axe-core/axe.min.js','utf8')
@@ -45,7 +45,7 @@ async function verify(){
   })
   console.log('Frame budget under emulation · median',timings[60],'p95',timings[114])
   assert.ok(timings[114]<70,'Frame p95 exceeded 70ms on shared headless runner')
-  await p.getByRole('button',{name:'Journal',exact:true}).click();await p.waitForTimeout(1100)
+  await p.getByRole('button',{name:'Journal',exact:true}).first().click();await p.waitForTimeout(1100)
   await p.screenshot({path:'captures/1280-zoom.jpg'});await p.keyboard.press('Escape')
   await p.keyboard.press('u');await p.waitForTimeout(1800)
   await p.screenshot({path:'captures/1280-worker.jpg'})
@@ -57,8 +57,10 @@ async function verify(){
   b.on('pageerror',e=>{console.log('error: second tab',e.message);errors.push(e.message)})
   await b.goto(address);await b.locator('main[data-ready]').waitFor()
   assert.ok(await b.evaluate(async()=>(await import('./ui/shell.js')).db.saved))
-  await p.keyboard.press('j');await p.locator('textarea').fill('Cross-tab fixture')
-  await p.getByRole('button',{name:'Keep this note'}).click()
+  await p.keyboard.press('j');await p.getByRole('button',{name:'Open journal',exact:true}).click()
+  await p.locator('.handwriting').fill('Cross-tab fixture')
+  await p.getByRole('button',{name:'Save page'}).click()
+  await p.getByText('Saved on this device',{exact:true}).waitFor();await p.keyboard.press('Escape')
   await p.locator('dialog[open]').waitFor({state:'detached'})
   await b.bringToFront()
   const revision=()=>b.evaluate(async()=>{const {db}=await import('./ui/shell.js');return db.frame.seq})
@@ -130,6 +132,8 @@ async function layout(){
   await p.getByRole('button',{name:'Water',exact:true}).tap()
   await p.getByRole('button',{name:'Had a drink'}).tap()
   await p.getByRole('button',{name:'Save check-in'}).tap()
+  await p.getByRole('button',{name:'Voice note',exact:true}).waitFor()
+  await p.keyboard.press('Escape')
   await p.locator('dialog[open]').waitFor({state:'detached'})
   await p.keyboard.press('b')
   await p.getByPlaceholder('Find a note or feeling').fill('drink')
@@ -140,7 +144,8 @@ async function layout(){
 }
 async function check(width,height){
  const p=await browser.newPage({viewport:{width,height},hasTouch:width<600,reducedMotion:'reduce',timezoneId:'Asia/Singapore'})
- p.setDefaultTimeout(13000)
+ p.setDefaultTimeout(10500)
+ p.on('console',s=>{if(s.text().includes('3D unavailable'))console.log(s.text())})
  p.on('pageerror',e=>{console.log(e);errors.push(e.message)})
  p.on('request',q=>{if(!/^(http:\/\/127.0.0.1:8040\/|data:|blob:)/.test(q.url()))errors.push('Unexpected request')})
  const snap=async name=>{await p.evaluate(()=>document.fonts.ready);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow')
@@ -163,19 +168,40 @@ async function check(width,height){
   const key=k=>p.keyboard.press(k)
   const action=t=>p.locator('dialog[open]').last().getByRole('button',{name:t,exact:true}).first().click()
   const leave=async()=>{while(await p.locator('dialog[open]').count())await key('Escape')}
-  await click('Record');await snap('record');await action('Mood');await action('Hopeful');await snap('checkin')
-  await action('Save check-in');await leave();await key('b');await p.locator('dialog[open] .paper').getByText('Hopeful',{exact:true}).waitFor();await leave()
+  await click('Record');await p.locator('.modelzone[data-mode="3d"]').waitFor();await snap('record')
+  await action('Flip open');await snap('opened')
+  await action('Key 2 · Mood');await action('Hopeful');await snap('checkin')
+  await action('Save check-in');await p.locator('.voicelaunch').waitFor();await leave();await key('b');await p.locator('dialog[open] .paper').getByText('Hopeful',{exact:true}).waitFor();await leave()
   await click('Meals');await action('Add a meal idea');await p.locator('textarea').fill('An idea');await action('Lunch');await action('Save idea');await snap('meals')
   assert.equal(await p.evaluate(async()=>(await import('./ui/shell.js')).db.data.entries.length),1)
   await action('Record this');assert.equal(await p.locator('textarea').inputValue(),'An idea');await leave()
   await key('d');await action('Add a stop');await action('Read a chapter');await action('Save stop')
   await p.getByRole('button',{name:'Read a chapter',exact:true}).waitFor();await snap('route');await leave()
+  await key('c');await snap('month')
+  await action('Next month');await p.locator('.datecell:not(.outside)').nth(11).click();await action('Add a stop')
+  await p.getByPlaceholder('One thing for this day').fill('Next month');await action('Save stop');await action('Today');await leave()
+  await key('j');const canvas=p.locator('.liveMesh');await p.locator('.modelzone[data-mode="3d"]').waitFor()
+  const pos=await canvas.getAttribute('data-pose')
+  await action('Rotate right');assert.notEqual(await canvas.getAttribute('data-pose'),pos);await snap('cover')
+  await action('Open journal');await p.locator('.handwriting').fill('Afternoon light.')
+  await action('Stickers');await action('Add bow');await action('Finish sticker')
+  await p.getByLabel('Choose a photo').setInputFiles('public/objects/heart.webp')
+  await p.locator('.polaroid').waitFor();await action('Save page');await snap('pages')
+  await action('New page');await p.locator('.handwriting').fill('Second page');await action('Save page')
+  await action('Previous page');assert.equal(await p.locator('.handwriting').inputValue(),'Afternoon light.')
+  await action('Next date');assert.equal(await p.locator('.handwriting').inputValue(),'')
+  await action('Previous date');assert.equal(await p.locator('.handwriting').inputValue(),'Second page')
+  await leave()
+  await key('v');await action('Bear');await p.locator('.modelzone[data-mode="3d"]').waitFor();await snap('pet');await action('Keep companion');await leave()
+  await key('r');await p.getByPlaceholder('Rice, eggs, tomatoes…').fill('rice, eggs, tomatoes')
+  await action('Save & find ideas');await p.getByText('Tomato egg rice',{exact:true}).waitFor();await snap('pantry');await leave()
   await key('p');await action('Star charm');await action('Postcard');await action('Small joy');await action('Add to passport')
   await p.locator('dialog[open] .paper').getByText('Small joy',{exact:true}).last().waitFor();await leave()
   await key('f');await action('Start');await action('Pause');await action('End session')
   await key('Control+k');await action('Settings');await action('Save on this device')
   await p.getByText('Switch to temporary mode').waitFor();await p.reload();await p.locator('main[data-ready]').waitFor()
   await key('b');await p.locator('dialog[open] .paper').getByText('Hopeful',{exact:true}).waitFor()
+  await p.getByText('Second page',{exact:true}).waitFor()
   await action('Support');await action('Grounding');await action('Low energy');await leave()
   const launch=async name=>{await key('Control+k');await action(name)}
   await launch('Mixtape');await action('Add sticker 1');await snap('cd');await action('Use as journal cover');await leave()
@@ -193,7 +219,7 @@ async function check(width,height){
   await action('Corrupt event');await p.getByText(/Replay rejected/).waitFor()
   await action('Console');await snap('console');await leave()
   console.log('PASS',width)
- }catch(e){console.log(e.message);errors.push(width+' smoke');await snap('error')}
+ }catch(e){console.log('FAIL '+width,e.message);errors.push(width+' smoke');await snap('error')}
  finally{await p.close()}
 }
 try{await Promise.all([check(1366,820),check(390,844)]);await verify();await layout()}finally{await browser.close()}

@@ -8,12 +8,16 @@ function mod(id:string,label:string,anchor:Scene,command:string,owner:string,pur
  return {id,label,anchor,command,owner,purpose,permissions,schema:2,api,deps}
 }
 export const features=[
- mod('day','My day','Today','d','stops','Plan and rearrange your day.'),
+ mod('day','My day','Today','d','stops','Calendar and daily plans for any date.'),
+ mod('calendar','Calendar','Today','c','routes','Choose a date, review plans and turn journal pages.'),
+ mod('assistant','Day assistant','Today','i','routes','Choose your next task, plan tomorrow and find meal ideas.'),
+ mod('pets','Companions','Play','v','pet','Adopt a puppy, bunny or bear and play together.'),
+ mod('pantry','Pantry','Today','r','pantry','Suggest meals from ingredients and build a shopping list.'),
  mod('quick','Record','Today','q','entries','Quick log · Food, mood, movement, water, sleep, body and notes.'),
  mod('book','Logbook','Today','b','entries','Review, pause or delete entries.'),
  mod('meals','Meal planner','Today','m','meals','Make a menu for the week, collect ideas or start a food note.'),
- mod('journal','Journal','Today','j','entries','Write a private note.'),
- mod('phone','Check in','Today','','entries','Reply to a flip phone mood check-in.'),
+ mod('journal','Journal','Today','j','entries','Turn pages, write, add photos, stickers and voice notes.',['microphone','file']),
+ mod('phone','Check in','Today','','entries','Flip open the phone and press a key to record.',['microphone']),
  mod('focus','Focus','Today','f','none','Set a focus timer or take a break.'),
  mod('disc','Mixtape','Today','','stickers','Make a custom holographic journal cover.',['audio']),
  mod('passport','Passport','Paper','p','cards','Browse postcards and change the cover design.'),

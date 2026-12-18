@@ -2,6 +2,12 @@ import {effects} from '../rendering/fx.ts'
 import {workerURL} from '../rendering/policy.ts'
 import {observe,rollover} from './tools.ts'
 import './organize.ts'
+import './studio.ts'
+import './plan.ts'
+import './journal.ts'
+import './phone.ts'
+import {placeCompanion} from './companions.ts'
+import {homeDate,updateDate} from './dates.ts'
 import {features,scenes} from '../domain/registry.ts'
 import {zoomLevel,wrap,type View} from '../simulation/machine.ts'
 import {sound,tone,waves} from '../audio/sound.ts'
@@ -9,7 +15,7 @@ import {el,div,pic,btn,mono,say,report} from './kit.ts'
 import {icon,objectPath} from './icons.ts'
 import {db,world,quality,ui,still,pref,open,rescue,menu,tools,restored} from './shell.ts'
 
-const toys=['arcade','quest','paint','thread','disc','chord','tide','tv','phone','sudo','gravity off','gravity on','xyzzy']
+const toys=['arcade','quest','paint','thread','disc','chord','tide','tv','sudo','gravity off','gravity on','xyzzy']
 async function souvenir(id:string){const game=await import('./play.ts');await game.find(id)}
 for(const name of toys)tools[name]=async()=>{await import('./play.ts');return tools[name]()}
 for(const id of ['learn','blueprint'])tools[id]=async()=>{const lab=await import('./blueprint.ts');lab.blueprint(id==='learn'?'Learning lab':'Atlas')}
@@ -47,11 +53,11 @@ const theme=btn('Change theme',async()=>{
  await db.commit({type:'set',key:'light',value:mode},'settings')
 },'utility')
 const menuKey=btn('Menu',menu,'menukey','Menu',icon('menu',18))
-const top=el('header','',el('h1','',logo),div('utils',music,theme,menuKey))
+const top=el('header','',el('h1','',logo),homeDate(),div('utils',music,theme,menuKey))
 const pins=div('pins')
 const dock=el('nav','dock')
 dock.setAttribute('aria-label','Daily tools')
-for(const [name,id,svg] of [['Today','day','today'],['Logbook','book','book'],['Record','quick','plus'],['Meals','meals','meals'],['Explore','map','grid']]){
+for(const [name,id,svg] of [['Today','day','today'],['Journal','journal','book'],['Record','quick','plus'],['Meals','meals','meals'],['Explore','map','grid']]){
  const b=btn(name,()=>id==='map'?ui.overview():open(id),'dockitem '+id,icon(svg,19),el('span','',name))
  dock.append(b)
 }
@@ -64,6 +70,7 @@ const hint=btn('How to explore',()=>open('help'),'how',icon('move',14),el('span'
 const returnKey=btn('Back to centre',()=>ui.home(),'centrekey',icon('center',16),'Centre')
 returnKey.hidden=true
 field.append(plane,pins);main.append(fxSurface,field,top,hint,returnKey,foot)
+const petUpdate=placeCompanion(main)
 const item=(id:string,art:string,label:string,x:number,y:number,size:number,altX=x,altY=y)=>({id,art,label,x,y,size,altX,altY})
 // Open plane. Home objects and distant objects share the same coordinate space.
 const items=[
@@ -94,7 +101,7 @@ const nodes=items.map((it,i)=>{
 const sparkles=[[-.167,-.265,43],[.159,.179,32],[-.188,.11,16],[.182,-.204,15],[.568,.414,38],[-.56,.402,43],[.582,-.52,27],[-.629,-.38,26]].map(([x,y,size])=>{
  const star=pic(objectPath('spark'),'spark');pins.append(star);return {x,y,size,star}
 })
-let W=0,H=0,cy=0,spanX=0,spanY=0,upper=0,lower=0,portrait=false,dirty=true,active='',prior:View|undefined
+let W=0,H=0,cy=0,spanX=0,spanY=0,upper=0,lower=0,portrait=false,dirty=true
 const aim=(id:string)=>nodes.find(n=>n.id===id)??nodes[0]
 function measure(){
  W=main.clientWidth;H=main.clientHeight;portrait=W/H<.96||(W<695&&W/H<1.18)
@@ -113,37 +120,12 @@ function measure(){
   n.holder.style.width=n.px+'px'
  }
  dirty=true
- if(active){
-  if(portrait||W<=910||still()){
-   delete plane.dataset.active;main.classList.remove('inspecting')
-   if(prior)world.set(prior.x,prior.y,prior.z,true)
-  }else showObject(aim(active))
- }
-}
-function showObject(n:typeof nodes[number]){
- const target=Math.min(2.65,Math.min(W*.37,H*.56)/n.px)
- if(!portrait&&W>910&&!still()){
-  main.classList.add('inspecting')
-  world.set(n.X+Math.min(265,W*.2)/target/spanX,n.Y,target,false,true)
-  plane.dataset.active=n.id
-  n.holder.classList.add('featured')
- }
 }
 function inspect(id:string){
  if(dragging||performance.now()<blockClick)return
- if(id!=='quick'&&!prior){
-  const n=aim(id);active=n.id;prior={...world.now}
-  showObject(n);dirty=true
- }
  open(id)
 }
-ui.restore=()=>{
- if(!prior)return
- const v=prior
- prior=undefined;active='';delete plane.dataset.active;main.classList.remove('inspecting')
- for(const n of nodes)n.holder.classList.remove('featured')
- world.set(v.x,v.y,v.z,still());dirty=true
-}
+ui.restore=()=>{dirty=true;updateDate();petUpdate()}
 ui.home=()=>{ui.restore();world.home(still());dirty=true}
 ui.overview=()=>{
  ui.restore()
@@ -179,7 +161,7 @@ function draw(v:View){
   const distant=Math.max(Math.abs(n.X),Math.abs(n.Y))>.5
   const distanceFade=distant?reveal:1
   const edge=Math.max(0,Math.min(1,(y-upper+size*.2)/(size*.52),(lower-y+size*.2)/(size*.52)))
-  const alpha=active===n.id?1:edge*distanceFade
+  const alpha=edge*distanceFade
   const visible=alpha>0&&x>-size*.5&&x<W+size*.5
   n.holder.hidden=!visible
   n.holder.inert=!visible||alpha<.5||x<12||x>W-12||y<upper||y>lower
@@ -212,7 +194,8 @@ ui.refresh=()=>{
  music.setAttribute('aria-pressed',String(sound.on))
  theme.replaceChildren(icon(light==='night'?'sun':'moon',19))
  theme.title=light==='night'?'Use light mode':'Use charcoal mode'
- if(still()&&!active){const c=world.target;world.set(c.x,c.y,c.z,true)}
+ updateDate();petUpdate()
+ if(still()){const c=world.target;world.set(c.x,c.y,c.z,true)}
  dirty=true
 }
 const fx=effects(main,fxSurface,world,quality,still,ui)
@@ -273,8 +256,11 @@ window.addEventListener('keydown',e=>{
  if(e.isComposing)return
  const key=e.key.toLowerCase(),form=(e.target as HTMLElement).matches('input,textarea,select,[contenteditable]')
  if((e.ctrlKey||e.metaKey)&&key==='k'){e.preventDefault();if(!e.repeat)menu();return}
- if(e.ctrlKey||e.metaKey||(form&&!e.altKey))return
- const dialog=document.querySelector('dialog[open]')
+ if(e.ctrlKey||e.metaKey||(form&&!e.altKey&&key!=='escape'))return
+ const dialog=[...document.querySelectorAll<HTMLDialogElement>('dialog[open]')].at(-1)
+ if(key==='escape'&&dialog?.classList.contains('work')){
+  e.preventDefault();dialog.close();return
+ }
  if(!dialog&&!form&&!e.repeat){
   combo=(combo+key.replace('arrow','')).slice(-40)
   if(combo.endsWith('upupdowndownleftrightleftrightba')){void souvenir('Pixel star').catch(report);open('sudo');return}

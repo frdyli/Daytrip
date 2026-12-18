@@ -1,7 +1,7 @@
 name: Test Daytrip canvas
 on:
   push:
-    branches: [daytrip-atlas]
+    branches: [daytrip-studio]
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,7 +30,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: atlas-check
+          name: studio-check
           path: |
             captures/
             package-lock.json

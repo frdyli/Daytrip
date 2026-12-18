@@ -1,3 +1,4 @@
+import {dateStamp,dateName} from './dates.ts'
 import {names,groups,letters} from './content.ts'
 import {features} from '../domain/registry.ts'
 import {seed,readModels,type Data,type Card,type Stop,type Change} from '../domain/model.ts'
@@ -60,7 +61,7 @@ tools.ground=()=>{
 }
 tools.help=()=>{
  const {body}=panel('How to explore')
- body.append(h('Start anywhere'),p('Drag the canvas or scroll in any direction. Pinch or Shift-scroll to zoom. Tap Explore or press E to see every object. Tap Centre or press 0 to come back. The three round keys on the organizer open Plan, Record and Focus. The little side switch changes its colour.'),
+ body.append(h('Start anywhere'),p('Drag the canvas or scroll in any direction. Pinch or Shift-scroll to zoom. Tap Explore or press E to see every object. Tap Centre or press 0 to come back. Select any object and drag it to turn it over. Press the phone’s centre key to start or stop a voice note. Open the journal cover to turn pages. Tap the date for your calendar. The little side switch changes its colour.'),
  p('Open Menu or press ⌘ / Ctrl + K to find a tool. Use Tab and Enter, arrow keys to travel and Esc to leave a window. Add Alt to the support shortcuts while typing.'),div('keymap',...features.filter(f=>f.command).map(f=>el('span','',el('kbd','',f.command.toUpperCase()),' '+f.label))),status(),shortcut('settings'))
 }
 const paused=()=>db.data.until>Date.now()
@@ -87,9 +88,15 @@ export function cover(){
  }
  return n
 }
-export function log(i:number,initial:string[]=[],prefill=''){
+export function log(i:number,initial:string[]=[],prefill='',inline?:{body:HTMLDivElement;close:()=>void}){
+ const when=dateStamp()
  const journal=i===6,extra=[0,1,2,5].includes(i)
- const {body,close}=panel(journal?'Journal':i===5?'Body & weight':names[i]+' check-in')
+ const {body,close}=inline??panel(journal?'Journal':i===5?'Body & weight':names[i]+' check-in')
+ if(inline){
+  body.replaceChildren(btn('Back to record menu',close,'backrecord',icon('left',16),names[i]+' check-in'))
+  body.scrollTop=0
+ }
+ body.append(mono(dateName()))
  const kind=journal?null:chips(...groups[i],true,initial)
  const mood=extra&&i!==1?chips('Mood · Optional',groups[1][1],false):null
  const urges=extra?chips('What else is here?',['Urge to binge','Urge to purge','Urge to restrict','Pressure to exercise','I purged','No urge']):null
@@ -100,7 +107,7 @@ export function log(i:number,initial:string[]=[],prefill=''){
  for(const field of [mood,urges,helped])if(field)body.append(field.node)
  if(i!==0)body.append(note)
  const save=primary(journal?'Keep this note':'Save check-in',async()=>{
-  const e={t:Date.now(),type:names[i]||'Journal',tags:kind?.get()??[],mood:i===1?kind!.get():mood?.get()??[],urges:urges?.get()??[],helped:helped?.get()??[],note:note.value.trim()}
+  const e={t:when,key:day(new Date(when)),type:names[i]||'Journal',tags:kind?.get()??[],mood:i===1?kind!.get():mood?.get()??[],urges:urges?.get()??[],helped:helped?.get()??[],note:note.value.trim()}
   if(e.urges.includes('No urge')&&e.urges.length>1)return say('Choose “No urge” alone, or remove it.')
   if(![...e.tags,...e.mood,...e.urges,...e.helped,e.note].some(Boolean))return say('Pick a feeling or add a note first.')
   save.disabled=true
@@ -114,20 +121,14 @@ export function log(i:number,initial:string[]=[],prefill=''){
  else body.append(status(),save)
  if([0,5].includes(i))body.append(shortcut(i===0?'scan':'graph'))
 }
-tools.journal=()=>log(6);tools.sleep=()=>log(4)
-function hidden(){
+tools.sleep=()=>log(4)
+export function hidden(){
  const {body}=panel('Choose quick logs')
  function draw(){
   const list=db.data.hidden??[],seq=db.frame.seq
   body.replaceChildren(p('Hide a shortcut while keeping its history.'),...names.map((name,i)=>btn(name+' · '+(list.includes(i)?'Hidden':'Shown'),async()=>{await set('hidden',list.includes(i)?list.filter(v=>v!==i):[...list,i],'settings',seq);draw()})))
  }
  draw()
-}
-tools.quick=()=>{
- const {body,close}=panel('Record','recordmenu')
- body.append(mono(new Date().toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})),
-  div('tilegrid',...names.map((n,i)=>btn(n,()=>{close();log(i)},'tile',icon(['meals','face','leaf','droplet','moon','heart'][i],24),n)).filter((_,i)=>!db.data.hidden?.includes(i))),
-  row(shortcut('journal'),shortcut('meals')),btn('Choose quick logs',hidden),status())
 }
 function pause(){
  const {body,close}=panel('Pause review')
@@ -168,7 +169,7 @@ tools.book=()=>{
   for(const {e,i} of list.slice(count,count+15)){
    count++
    const tags=[...new Set([...e.tags,...e.mood,...e.urges])]
-   timeline.append(div('paper',mono(new Date(e.t).toLocaleString()),h(e.type),p(tags.join(' · ')),p(e.note),p(e.helped.length?'Helped · '+e.helped.join(', '):''),btn('Delete note',()=>removeItem('entries',i,seq,()=>{close();open('book')}))))
+   timeline.append(div('paper',mono(new Date(e.t).toLocaleString()),h(e.type),p(tags.join(' · ')),p(e.note),p(e.helped.length?'Helped · '+e.helped.join(', '):''),...(e.page?[btn('Open page',()=>{ui.pageAt(e.t);open('journal')})]:[]),btn('Delete note',()=>removeItem('entries',i,seq,()=>{close();open('book')}))))
   }
   if(!list.length)timeline.append(p('No matching notes.'))
   more.hidden=count>=list.length
@@ -178,40 +179,6 @@ tools.book=()=>{
  search.oninput=()=>draw();body.append(search,filters,timeline,more);draw()
 }
 export async function rollover(){if(db.data.day!==day())await db.commit({type:'day',date:day()},'day')}
-tools.day=async()=>{
- await rollover()
- const {body,close}=panel('My day')
- const redraw=()=>{
-  const seq=db.frame.seq,stops=readModels(db.data).day.slice()
-  const update=async()=>{await set('stops',stops,'day',seq);redraw()}
-  const edit=(i=-1)=>{
-   const modal=panel(i<0?'Add a stop':'Edit stop'),n=textBox('One thing for today',stops[i]?.[0]);n.maxLength=60
-   modal.body.append(n,row(...['Call a friend','Tidy my desk','Study','Read a chapter'].map(s=>btn(s,()=>{n.value=s}))),
-    primary('Save stop',async()=>{
-     if(!n.value.trim())return say('Add a few words first.')
-     if(i<0)await db.commit({type:'stop',stop:[n.value.trim(),5,'custom']},'day')
-     else{const r:Stop=[...stops[i]];r[0]=n.value.trim();stops[i]=r;await update()}
-     modal.close();redraw()
-    }))
-   if(i>=0){
-    const move=async(j:number)=>{const [stop]=stops.splice(i,1);stops.splice(j,0,stop);await update();modal.close()}
-    const r=row()
-    if(i>0)r.append(btn('Move earlier',()=>move(i-1)))
-    if(i<stops.length-1)r.append(btn('Move later',()=>move(i+1)))
-    modal.body.append(r)
-   }
-   if(i>=0&&stops[i][2]==='custom')modal.body.append(btn('Remove from today',async()=>{stops.splice(i,1);await update();modal.close()}))
-  }
-  const list=div('itinerary')
-  stops.forEach(([label,id,act,done],i)=>{
-   const tick=btn((done?'Reopen ':'Complete ')+label,async()=>{stops[i]=[label,id,act,!done];await update()},'tick',done?icon('ok',18):'')
-   tick.setAttribute('aria-pressed',String(!!done))
-   list.append(div('stop',tick,btn(label,()=>features.some(f=>f.id===act)?open(act):edit(i),'link'),btn('Edit '+label,()=>edit(i),'edit',icon('pencil',16))))
-  })
-  body.replaceChildren(mono(new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})),h(db.data.name?'Hello, '+db.data.name:'Today’s route'),list,primary('Add a stop',()=>edit()),row(shortcut('quick'),shortcut('focus'),shortcut('meals'),shortcut('ideas')),el('small','','The route resets each day. Take any stops you want.'),btn('Done',close))
- }
- redraw()
-}
 export function download(file:Blob,name:string){
  const a=el('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
 }
@@ -341,7 +308,7 @@ function settings(){
   choose('weather',['clear','petals','fireflies','rain','snow'],db.data.weather??'clear'),
   btn(db.data.lite?'Turn off Lightweight':'Lightweight mode',async()=>{await set('lite',!db.data.lite,'settings',seq);draw()}),
   h('How should we greet you?'),name,btn('Save name',async()=>{await set('name',name.value.trim(),'settings',seq);draw();say('Name saved')}),
-  btn('Choose quick logs',hidden),h('Tools'),row(...features.filter(f=>['help','passport','radio','blueprint'].includes(f.id)).map(f=>shortcut(f.id))),
+  btn('Choose quick logs',hidden),h('Tools'),row(...features.filter(f=>['help','passport','radio','blueprint','pets','assistant','pantry'].includes(f.id)).map(f=>shortcut(f.id))),
   p('Daytrip is not medical care or emergency response. Local saves are readable by anyone with access to this browser profile. Your phone and laptop have separate saves.'),
   btn('Erase everything',()=>ask('Erase everything?','Remove all Daytrip data from this browser, including postcards and preferences. You can’t undo this.','Erase all data',async()=>{
    await db.replace(seed(day()),false,seq,true);reset();waves(false);sound.on=false;ui.home();ui.refresh()
