@@ -4,7 +4,7 @@ import {World,Quality} from '../simulation/machine.ts'
 import {btn,el,div,p,mono,textBox,report} from './kit.ts'
 export const db=new Store(),world=new World(),quality=new Quality()
 export const pref=matchMedia('(prefers-reduced-motion: reduce)')
-export const still=()=>pref.matches||!!db.data.lite
+export const still=()=>pref.matches||!!db.data.lite||!!(navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData
 export const tools:Record<string,()=>unknown>={}
 export const ui={go:(_i:number)=>{},refresh:()=>{},flash:()=>{},chime:()=>{},worker:'Resting',trace:[] as string[],crash:()=>{},height:0,focus:''}
 export function open(id:string){
@@ -22,6 +22,7 @@ export function rescue(){
  return n
 }
 export function panel(title:string,cls=''){
+ document.querySelector('.toast')?.remove()
  const d=el('dialog',cls),body=div('panelbody'),close=()=>d.close()
  d.setAttribute('aria-label',title)
  const cap=div('cap',el('h2','',title),btn('Close',close,'close','×'))
@@ -42,5 +43,12 @@ export function menu(){
   if(!list.children.length)list.append(p('No matches yet. Try a place or a tool.'))
  }
  input.oninput=draw;input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();list.querySelector('button')?.click()}}
+ d.addEventListener('keydown',e=>{
+  if(!['ArrowDown','ArrowUp'].includes(e.key))return
+  e.preventDefault()
+  const nodes=[input,...list.querySelectorAll('button')]
+  const i=nodes.findIndex(b=>b===document.activeElement)
+  nodes[(i+(e.key==='ArrowDown'?1:-1)+nodes.length)%nodes.length].focus()
+ })
  body.append(input,list);draw();input.focus()
 }

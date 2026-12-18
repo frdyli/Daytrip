@@ -5,12 +5,80 @@ fs.mkdirSync('captures',{recursive:true})
 const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']})
 const errors=[]
 process.env.TZ="Asia/Singapore"
+const axe=fs.readFileSync('node_modules/axe-core/axe.min.js','utf8')
+async function audit(p,label){
+ await p.evaluate(axe)
+ const issues=await p.evaluate(async()=>{
+  const results=await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})
+  return results.violations.map(v=>[v.id,v.nodes.slice(0,6).map(n=>[n.target[0],n.failureSummary.slice(0,175)])])
+ })
+ for(const issue of issues)console.log('violations',label,JSON.stringify(issue))
+ if(issues.length)errors.push('axe '+label)
+}
+async function verify(){
+ const ctx=await browser.newContext({viewport:{width:1280,height:800},timezoneId:'Asia/Singapore'}),p=await ctx.newPage()
+ p.setDefaultTimeout(15500)
+ try{
+  p.on('pageerror',e=>{console.log('error:',e.message);errors.push(e.message)})
+  const address='http://127.0.0.1:8040/'
+  await p.goto(address);await p.locator('.power').waitFor()
+  await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
+  await p.evaluate(()=>{
+   const d=new Date()
+   const old={day:[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-'),entries:[],cards:[],name:'Demo',stops:[['Legacy route',5,'custom']],remember:true,until:0,hat:1,dark:false,place:1}
+   localStorage.setItem('daytrip.private.v1',JSON.stringify(old))
+  })
+  await p.reload();await p.waitForFunction(()=>!localStorage.getItem('daytrip.private.v1'))
+  await audit(p,'pocket')
+  await p.keyboard.press('d');await p.getByText('Legacy route').waitFor()
+  await audit(p,'planner')
+  await p.keyboard.press('Escape');await p.keyboard.press('h');await audit(p,'support');await p.keyboard.press('Escape')
+  await p.locator('.power').click()
+  await p.locator('.lcd.playing').waitFor()
+  await p.locator('.power').click();await p.waitForTimeout(1250)
+  await audit(p,'meadow')
+  const timings=await p.evaluate(async()=>{
+   const frame=()=>new Promise(r=>requestAnimationFrame(r))
+   let last=await frame();const data=[]
+   for(let i=0;i<120;i++){let now=await frame();data.push(now-last);last=now}
+   return data.sort((a,b)=>a-b)
+  })
+  console.log('Frame budget under emulation · median',timings[60],'p95',timings[114])
+  assert.ok(timings[114]<70,'Frame p95 exceeded 70ms on shared headless runner')
+  await p.getByRole('button',{name:'Visit Aurora'}).click();await p.waitForTimeout(1800)
+  await p.screenshot({path:'captures/1280-worker.jpg'})
+  await p.keyboard.press('x');await p.getByText('Atlas',{exact:true}).waitFor()
+  await p.locator('dialog').getByText('Console',{exact:true}).click()
+  console.log('PASS Worker telemetry',await p.locator('.bpdetail').innerText())
+  await p.keyboard.press('Escape')
+  const b=await ctx.newPage();await b.goto(address);await b.locator('.power').waitFor()
+  await p.keyboard.press('j');await p.locator('textarea').fill('Cross-tab fixture')
+  await p.getByRole('button',{name:'Keep this note'}).click()
+  await b.waitForFunction(async()=>{const {db}=await import('./ui/shell.js');return db.data.entries.length===1})
+  await b.keyboard.press('b');await b.getByText('Cross-tab fixture').waitFor()
+  await b.close()
+  await ctx.setOffline(true);await p.reload();await p.locator('.power').waitFor();await p.keyboard.press('b');await p.getByText('Cross-tab fixture').waitFor()
+  await p.locator('dialog[open]').last().getByText('Pause review').click()
+  await p.getByText('Pause for 1 hour',{exact:true}).click();await p.getByText(/Review is paused until/).waitFor()
+  await p.keyboard.press('Escape');await p.keyboard.press('Control+k')
+  await p.locator('dialog[open]').last().getByText('Settings',{exact:true}).click()
+  await p.getByRole('button',{name:'Erase everything'}).click();await p.getByRole('button',{name:'Erase all data'}).click()
+  await p.waitForFunction(()=>!document.querySelector('dialog[open]'))
+  await p.reload();await p.locator('.power').waitFor();await p.keyboard.press('b');await p.getByText(/Your next check-in/).waitFor()
+  console.log('PASS migration, two-tab updates, offline reload, pause, erase')
+ }catch(e){console.log('FAIL verification',e.message);errors.push('verification');await p.screenshot({path:'captures/1280-error.jpg'})}
+ finally{await ctx.close()}
+}
+
 async function check(width,height){
  const p=await browser.newPage({viewport:{width,height},hasTouch:width<600,reducedMotion:'reduce'})
  p.setDefaultTimeout(13000)
  p.on('pageerror',e=>{console.log(e);errors.push(e.message)})
  p.on('request',q=>{if(!/^(http:\/\/127.0.0.1:8040\/|data:|blob:)/.test(q.url()))errors.push('Unexpected request')})
- const snap=async name=>{await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:'captures/'+width+'-'+name+'.jpg',quality:78,timeout:20000})}
+ const snap=async name=>{await p.evaluate(()=>document.fonts.ready);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow')
+  const data=await p.screenshot({path:'captures/'+width+'-'+name+'.jpg',quality:78,timeout:20000})
+  assert.ok(data.length>7500,'blank image')
+  if(name==='start')assert.ok(await p.locator('.power').evaluate(n=>{const b=n.getBoundingClientRect(),r=document.querySelector('footer').getBoundingClientRect();return b.top>0&&b.bottom<r.top&&b.left>=0&&b.right<innerWidth}),'Power overlap')}
  const click=t=>p.getByRole('button',{name:t,exact:true}).first().click()
  try{
   await p.goto('http://127.0.0.1:8040/')
@@ -51,5 +119,5 @@ async function check(width,height){
  }catch(e){console.log(e.message);errors.push(width+' smoke');await snap('error')}
  finally{await p.close()}
 }
-try{await Promise.all([check(1366,820),check(390,844)])}finally{await browser.close()}
+try{await Promise.all([check(1366,820),check(390,844)]);await verify()}finally{await browser.close()}
 assert.deepEqual(errors,[])

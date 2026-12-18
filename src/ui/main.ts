@@ -1,3 +1,4 @@
+import {workerURL} from '../rendering/policy.ts'
 import {effects} from '../rendering/fx.ts'
 import {observe,rollover} from './tools.ts'
 import {features,scenes,type Scene} from '../domain/registry.ts'
@@ -84,7 +85,7 @@ ui.go=i=>{
  world.go(i,still());main.classList.remove('quiet')
  const idx=world.target
  pages.forEach((n,j)=>{n.inert=j!==idx})
- chapter.textContent='0'+(idx+1)+'  /  '+world.scene.toUpperCase();main.dataset.scene=world.scene
+ chapter.textContent='0'+(idx+1)+'  /  '+world.scene.toUpperCase();main.dataset.scene=world.scene;main.classList.toggle('entering',idx===1&&world.pos<1)
  dots.forEach((n,j)=>n.setAttribute('aria-current',String(j===idx)));prev.disabled=idx===0
  paint(world.pos);tone(335,.14);document.title='Daytrip · '+world.scene
 }
@@ -107,7 +108,7 @@ ui.refresh=()=>{
  document.body.classList.toggle('lite',still())
  document.querySelectorAll<HTMLImageElement>('main .pip').forEach(n=>n.src='./pip'+db.data.hat+'.svg')
  music.textContent=sound.on?'♫  On':'♫  Off';music.setAttribute('aria-pressed',String(sound.on))
- if(still())world.go(world.target,true)
+ if(still()){world.go(world.target,true);shell.style.transform='';critter.style.translate=''}
 }
 ui.flash=()=>{shell.animate(still()?[{opacity:.8},{opacity:1}]:[{rotate:'0deg'},{rotate:'-8deg'},{rotate:'6deg'},{rotate:'0deg'}],{duration:420});void souvenir('Wish').catch(()=>say('Star charm ✦'))}
 const fx=effects(main,aurora,world,quality,still,ui)
@@ -133,7 +134,7 @@ main.addEventListener('pointerdown',e=>{
  if(world.scene==='Aurora')hold=window.setTimeout(()=>main.classList.add('quiet'),520)
 })
 main.addEventListener('pointermove',e=>{
- if(!still()&&e.pointerType==='mouse'){
+ if(!still()&&e.pointerType==='mouse'&&quality.tier>0){
   const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5
   shell.style.transform='perspective(1000px) rotateX('+(-y*10)+'deg) rotateY('+(x*12)+'deg) rotateZ(9deg)'
   if(world.scene==='Meadow'&&(e.target as HTMLElement).closest('.critter'))world.touch()
@@ -166,7 +167,8 @@ window.addEventListener('keydown',e=>{
  if(combo.endsWith('leftrightleftrightb'))return
  if(f&&(['h','g','l'].includes(key)||!document.querySelector('dialog[open]'))){e.preventDefault();open(f.id);return}
  if(document.querySelector('dialog[open]'))return
- if(key==='escape'){main.classList.remove('quiet');back()}
+ if(key==='escape'){main.classList.remove('quiet');if(!world.target&&world.power!=='ready')back()}
+ if(key==='/'){e.preventDefault();menu()}
  if(key==='arrowdown'||key==='pagedown')ui.go(world.target+1)
  if(key==='arrowup'||key==='pageup')ui.go(world.target-1)
  if(key==='arrowleft'||key==='arrowright'){
@@ -181,4 +183,4 @@ setInterval(()=>{if(clock!==lighting())ui.refresh()},30000)
 await db.init()
 observe();rollover().catch(()=>say('Please reopen My day'))
 if(db.error)say(db.error)
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>say('Offline mode unavailable'))
+if('serviceWorker' in navigator)navigator.serviceWorker.register(workerURL('cache')).catch(()=>say('Offline mode unavailable'))

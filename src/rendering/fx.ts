@@ -1,3 +1,4 @@
+import {workerURL} from './policy.ts'
 import {Quality,World} from '../simulation/machine.ts'
 type Status={worker:string;trace:string[];crash:()=>void}
 export function effects(main:HTMLElement,night:HTMLElement,w:World,q:Quality,still:()=>boolean,s:Status){
@@ -17,7 +18,7 @@ export function effects(main:HTMLElement,night:HTMLElement,w:World,q:Quality,sti
    layer.width=Math.min(1680,Math.round(innerWidth*ratio));layer.height=Math.min(1300,Math.round(innerHeight*ratio))
    layer.className='lights';night.prepend(layer)
    const surface=layer.transferControlToOffscreen()
-   worker=new Worker(new URL('./lights.ts',import.meta.url),{type:'module'})
+   worker=new Worker(workerURL('lights'),{type:'module'})
    worker.onerror=e=>{e.preventDefault();failed()}
    worker.onmessage=e=>{if(e.data==='lost')failed();else if(e.data==='painted')busy=false;else trace(e.data)}
    trace('Start · '+surface.width+'×'+surface.height)
